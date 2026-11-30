@@ -27,7 +27,7 @@ spec:
   sources:
     - repoURL: https://pkgs.tailscale.com/helmcharts
       chart: tailscale-operator
-      targetRevision: 1.102.2
+      targetRevision: 1.104.7
       helm:
         releaseName: tailscale-operator
         values: |
