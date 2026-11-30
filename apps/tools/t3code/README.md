@@ -44,18 +44,25 @@ cd ~/code && gh repo clone SilkePilon/homelab
 
 ## Pairing a client
 
-Every new client (desktop app, browser, phone) needs a one-time token:
+Every new client (desktop app, browser, phone) needs a one-time pairing
+link, valid for 5 minutes unless `--ttl` says otherwise:
 
 ```bash
-kubectl -n t3code exec -it deploy/t3code -- \
-  t3 pair --base-dir /home/node/.t3 --label laptop --ttl 10m
+kubectl -n t3code exec deploy/t3code -- \
+  t3 auth pairing create --base-dir /home/node/.t3 --label laptop \
+  --base-url https://t3.<tailnet>.ts.net
 ```
 
-The command prints a token, a pairing URL and a QR code. The URL carries the
-pod IP, which is not reachable from outside the cluster: swap
-`http://<pod-ip>:3773` for `https://t3.<tailnet>.ts.net` and open it, or add
-the server in the desktop app with that host and the token. Revoke clients
-with `t3 auth session` (same `exec` and `--base-dir`).
+Open the printed `https://…/pair#token=…` link on the device, or paste it
+into the desktop app's *Add environment*. Always pair over that HTTPS URL:
+only there can the client sign its requests, which gets it a session that
+renews itself (1-hour tokens, renewed while the device is used at least once
+every 30 days). A client paired some other way gets a plain 30-day login
+that cannot renew and then fails with *Connection failed*.
+
+The server shows up as **homelab** (`T3CODE_ENVIRONMENT_LABEL`). See and
+revoke sessions with `t3 auth session list` / `t3 auth session revoke`
+(same `exec` and `--base-dir`).
 
 ## Security
 
@@ -70,15 +77,20 @@ own pairing. The pod has no Kubernetes service-account token, runs as uid
 **T3** updates itself. The image runs
 [`t3-supervisor`](../../../images/t3code/t3-supervisor.sh) instead of `t3 serve`
 directly. On boot and then every 2 hours it asks npm for the newest version on
-`T3_CHANNEL` (`nightly`), downloads it with `t3 update` into
-`~/.t3/runtime/versions/` on the PVC, and restarts the server in place. The
-pod does not roll. The last 3 versions are kept. If the registry is down, the
-newest version already on the PVC keeps running.
+`T3_CHANNEL` (`nightly`, the same track as the desktop app) and downloads it
+with `t3 update` into `~/.t3/runtime/versions/` on the PVC. The pod does not
+roll.
 
-A restart kills every agent turn running at that moment, so a new nightly can
-cut one off mid-turn. Threads survive; resend the message. To follow a
-different channel or interval, change `T3_CHANNEL` / `T3_UPDATE_INTERVAL` in
-`deployment.yaml`.
+The restart onto a new build waits until no agent is working: no agent
+process alive and nothing written for 2 minutes, or 20 minutes of silence
+(`T3_IDLE_QUIET`) whatever is alive. Clients drop for the few seconds the
+restart takes and reconnect on their own. If the new build does not answer
+`/.well-known/t3/environment` with its version within 90 seconds, the
+previous build comes back and that version is skipped. If the registry is
+down, the newest version already on the PVC keeps running.
+
+To follow a different channel or interval, change `T3_CHANNEL` /
+`T3_UPDATE_INTERVAL` in `deployment.yaml`.
 
 ```bash
 kubectl -n t3code logs deploy/t3code | grep t3-supervisor   # update history
@@ -89,3 +101,24 @@ opens a PR for each `ARG` bump in the Dockerfile, CI builds a new `latest` on
 merge, and Renovate then opens a second PR moving the digest in
 `deployment.yaml`. That second PR is never automerged, because a rollout kills
 every agent turn running at that moment. Merge it when nothing is running.
+
+## Troubleshooting
+
+**A client shows *Connection failed*.** Check the server first:
+
+```bash
+curl -s https://t3.<tailnet>.ts.net/.well-known/t3/environment   # up? which version?
+kubectl -n t3code logs deploy/t3code | grep -E 't3-supervisor|expired'
+kubectl -n t3code exec deploy/t3code -- t3 auth session list --base-dir /home/node/.t3
+```
+
+`Rejected authenticated session credential … Session token expired`
+repeating in the log means a client holds a login that has run out. Expired
+sessions disappear from `session list`. Remove the environment in that client
+(every route of it, or it keeps resending the old login) and pair again as
+above. In the client, *Settings → Environments → Details → Copy diagnostics*
+shows which step fails.
+
+**Check the tailnet path.** `tailscale ping t3` from the client should say
+`via <ip>:<port>`, not `via DERP(...)`. The proxy pod is
+`kubectl -n tailscale get pod -l tailscale.com/parent-resource=t3code`.
