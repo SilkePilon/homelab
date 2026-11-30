@@ -127,8 +127,8 @@ service becomes reachable at `grafana.<your-tailnet>.ts.net`.
 
 - The operator and its proxies run as regular workloads, so they schedule on
   any node. The images are multi-arch, so the arm64 Pis are fine. The t3code
-  proxy is the exception: its ProxyClass (`proxyclass-t3code.yaml`) keeps it
-  on T3's node.
+  proxy is the exception: its ProxyClass (`proxyclass-t3code.yaml`) prefers
+  T3's node.
 - Upgrades are a `targetRevision` bump in the Application. Chart versions track
   the Tailscale client version.
 - Removing a `tailscale.com/expose` annotation makes the operator tear the

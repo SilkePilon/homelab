@@ -9,8 +9,8 @@
 #
 # Reachable at https://t3.<tailnet>.ts.net.
 #
-# The proxy-class label (apps/infra/tailscale/proxyclass-t3code.yaml) puts
-# the proxy pod on the same node as T3, so a session does not also depend on
+# The proxy-class label (apps/infra/tailscale/proxyclass-t3code.yaml) prefers
+# the same node as T3 for the proxy pod, so a session does not also depend on
 # a second node, often a Pi.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
