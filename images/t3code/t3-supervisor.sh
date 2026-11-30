@@ -83,12 +83,15 @@ quiet_for() {
 }
 
 # Agent processes the running server has alive, from its own process
-# registry. Errors count as busy.
+# registry. The registry's owner is the server process, which is $server_pid
+# for a downloaded build but a child of it for the image's npm launcher, so
+# match anything in the server's process group. Errors count as busy.
 live_agents() {
-  local files=("$USERDATA"/provider-processes/*.json)
+  local files=("$USERDATA"/provider-processes/*.json) pids
   [ -e "${files[0]}" ] || { echo 0; return; }
-  jq -s --argjson pid "$server_pid" \
-    '[.[] | select(.owner.pid == $pid) | .processes | length] | add // 0' \
+  pids=$(pgrep -g "$server_pid" | jq -sc .) || { echo 1; return; }
+  jq -s --argjson pids "$pids" \
+    '[.[] | select(.owner.pid as $p | $pids | index($p)) | .processes | length] | add // 0' \
     "${files[@]}" 2>/dev/null || echo 1
 }
 
