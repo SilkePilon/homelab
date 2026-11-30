@@ -206,9 +206,51 @@ What is in place now, on all three EliteDesks:
     row. A router outage on its own does not trigger it.
   - systemd hardware watchdog (`iTCO_wdt`) at 30s for a frozen kernel.
   - journald capped at 1G.
+  - BIOS `After Power Loss` set to `Power On` (see below).
 
 To check a node: `journalctl -u nic-watchdog` and
 `systemctl show -p RuntimeWatchdogUSec`.
+
+## Power outages
+
+On 2026-11-30 the power went out for a while. When it came back, the Pis
+booted as soon as they got power, but all three EliteDesks and the NAS
+stayed off until someone pressed their power buttons. The EliteDesks' BIOS
+setting `After Power Loss` was on its factory default, `Power Off`.
+
+hp-node-config now sets it to `Power On` on every EliteDesk, and checks it
+again each time the pod starts, because a BIOS update or a CMOS reset puts
+it back to `Power Off`. It uses the `hp-bioscfg` kernel driver, which
+exposes the BIOS settings in sysfs. No BIOS admin password is set, so the
+write takes effect immediately with no reboot. `Power On` is used rather
+than `Previous State`, because with `Previous State` a machine can stay off
+if the power drops while it is still booting.
+
+To check a node by hand:
+
+```bash
+kubectl debug node/<node> -q --profile=sysadmin --image=busybox:1.36 -- \
+  chroot /host cat "/sys/class/firmware-attributes/hp-bioscfg/attributes/After Power Loss/current_value"
+kubectl logs -n default <node-debugger pod>   # expect: Power On
+```
+
+If a BIOS admin password is ever set, the sysfs write fails and the
+hp-node-config log shows a warning. Then change the setting in the BIOS
+itself: press F10 at boot and find `After Power Loss` under Advanced.
+
+The NAS (`192.168.1.222`) is not covered by this. Until it powers itself
+on, every pod that mounts `arr-stack-media-pv` (lidarr, radarr, sonarr,
+qbittorrent) waits in ContainerCreating with
+`mount error(113): could not connect to 192.168.1.222`. After the NAS
+boots, kubelet retries the mount and those pods start with no further
+action.
+
+Other things to expect in the first few minutes after a full power-up,
+all of which clear on their own: Longhorn `Multi-Attach` and
+`not ready for workloads` errors, degraded volumes while replicas
+rebuild, Plane pods crash-looping until their postgres and redis are up,
+a failed `mongodump` run, and gluetun restarting the VPN about ten times
+before it connects.
 
 If a node still stays down after a reboot: power-cycle it, then
 `journalctl -b -1` on it shows what the failed boot did. If it was cordoned by
