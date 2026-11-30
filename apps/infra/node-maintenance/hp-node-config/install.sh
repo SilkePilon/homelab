@@ -51,4 +51,24 @@ for dev in $(host ls /sys/class/net); do
   host ethtool -K "$dev" tso off gso off
 done
 
+# BIOS: power on when AC comes back. The factory default is "Power Off",
+# so after the 2026-11-30 power outage all three EliteDesks stayed off
+# until someone pressed their power buttons. The hp-bioscfg kernel driver
+# exposes the BIOS settings in sysfs; no BIOS admin password is set, so
+# writing current_value applies the change straight away. Re-checked on
+# every start because a BIOS update or CMOS reset puts it back to the
+# factory default.
+apl="/sys/class/firmware-attributes/hp-bioscfg/attributes/After Power Loss/current_value"
+if host test -e "$apl"; then
+  if [ "$(host cat "$apl")" != "Power On" ]; then
+    if host sh -c 'printf "Power On" > "$1"' _ "$apl"; then
+      echo "set BIOS After Power Loss to Power On"
+    else
+      echo "WARNING: could not set BIOS After Power Loss (BIOS password set?)"
+    fi
+  fi
+else
+  echo "WARNING: hp-bioscfg not available, BIOS After Power Loss not checked"
+fi
+
 echo "host config ok on $NODE_NAME:$(echo "${changed:- nothing changed}")"

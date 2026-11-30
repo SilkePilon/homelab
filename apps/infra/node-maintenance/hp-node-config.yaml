@@ -20,6 +20,10 @@
 #   3. systemd hardware watchdog (iTCO_wdt) at 30s, so a frozen kernel resets
 #      itself instead of sitting dead until someone notices.
 #   4. journald capped at 1G (g5 had 4G of journal).
+#   5. BIOS "After Power Loss" = "Power On" through the hp-bioscfg sysfs
+#      interface. The factory default is "Power Off"; after the 2026-11-30
+#      power outage all three EliteDesks stayed off until someone pressed
+#      their power buttons.
 #
 # The container re-applies on every start and only touches systemd when a file
 # actually changed, then sleeps. Removing this DaemonSet does NOT undo the host
