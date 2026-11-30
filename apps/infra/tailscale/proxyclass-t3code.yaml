@@ -1,0 +1,23 @@
+# Used by the t3code Ingress (tailscale.com/proxy-class: t3code).
+#
+# Every client session to T3 Code runs through its proxy pod. Scheduling that
+# pod next to the T3 pod means one node going down (or a kured reboot) drops
+# sessions once, not on two separate occasions, and keeps the hop off the
+# Pis. Preferred, not required, so the proxy still starts while T3 is pending.
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: t3code
+spec:
+  statefulSet:
+    pod:
+      affinity:
+        podAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: t3code
+                namespaces: [t3code]
+                topologyKey: kubernetes.io/hostname

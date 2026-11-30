@@ -7,9 +7,9 @@
 # one replica. Everything stateful is in $HOME on the t3code-home PVC.
 #
 # T3 itself follows the nightly channel: t3-supervisor (in the image) checks
-# npm every 2h and restarts the server in place on a new build. That restart,
-# like a pod restart, kills any agent turn running at that moment. Threads
-# and their history survive.
+# npm every 2h, downloads a new build, and restarts the server onto it once
+# no agent is working. A pod restart, unlike that, kills any agent turn
+# running at that moment. Threads and their history survive both.
 # ─────────────────────────────────────────────────────────────────────────────
 apiVersion: apps/v1
 kind: Deployment
@@ -35,6 +35,9 @@ spec:
       # to the Kubernetes API as this pod.
       automountServiceAccountToken: false
       enableServiceLinks: false
+      # Without this the hostname is the pod name, which changes on every
+      # rollout and leaks into T3's process registry and diagnostics.
+      hostname: t3code
       # The image is amd64-only, and builds want the EliteDesks' cores.
       nodeSelector:
         kubernetes.io/arch: amd64
@@ -74,6 +77,11 @@ spec:
               value: nightly
             - name: T3_UPDATE_INTERVAL
               value: "7200"
+            # The name clients show for this server. Without it T3 uses the
+            # hostname. Clients keep the name they paired with; rename the
+            # environment in a client to pick this up.
+            - name: T3CODE_ENVIRONMENT_LABEL
+              value: homelab
             # Long-lived token from `claude setup-token`. The stored OAuth
             # login drops when a refresh fails, which leaves agents logged
             # out. Secret claude-oauth is synced from Infisical (folder
@@ -98,22 +106,27 @@ spec:
             # throttling it only makes the agent wait longer.
             limits:
               memory: 6Gi
-          # A fresh volume downloads the channel's build before it listens.
+          # /.well-known/t3/environment needs no auth and answers only once
+          # the server is up; / is a static file that answers earlier.
+          #
+          # A fresh volume downloads the channel's build before it listens,
+          # and t3-supervisor may fall back to another build if the first
+          # does not come up: 5 minutes.
           startupProbe:
             httpGet:
-              path: /
+              path: /.well-known/t3/environment
               port: http
             periodSeconds: 5
-            failureThreshold: 24
+            failureThreshold: 60
           readinessProbe:
             httpGet:
-              path: /
+              path: /.well-known/t3/environment
               port: http
             periodSeconds: 10
           # Lenient on purpose. A liveness restart kills every running agent.
           livenessProbe:
             httpGet:
-              path: /
+              path: /.well-known/t3/environment
               port: http
             periodSeconds: 30
             timeoutSeconds: 10

@@ -8,11 +8,17 @@
 # run shell commands with the agent's GitHub and Claude logins.
 #
 # Reachable at https://t3.<tailnet>.ts.net.
+#
+# The proxy-class label (apps/infra/tailscale/proxyclass-t3code.yaml) puts
+# the proxy pod on the same node as T3, so a session does not also depend on
+# a second node, often a Pi.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: t3code
   namespace: t3code
+  labels:
+    tailscale.com/proxy-class: t3code
 spec:
   ingressClassName: tailscale
   defaultBackend:
