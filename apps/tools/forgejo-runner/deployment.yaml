@@ -40,7 +40,7 @@ spec:
       terminationGracePeriodSeconds: 660
       containers:
         - name: runner
-          image: code.forgejo.org/forgejo/runner:13.2.2
+          image: code.forgejo.org/forgejo/runner:13.3.0
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "/etc/runner/start.sh"]
           env:
