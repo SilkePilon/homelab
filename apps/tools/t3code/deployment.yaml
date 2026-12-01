@@ -64,7 +64,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: t3code
-          image: ghcr.io/silkepilon/t3code:latest@sha256:af0143185255105260c13c7d8ec83031d54bcfdd38ff1247262ea69a9f68ba1f
+          image: ghcr.io/silkepilon/t3code:latest@sha256:45760543022299ea3206d4937c752bffa89738d99eebbd69cd2cb7ff1401540f
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
