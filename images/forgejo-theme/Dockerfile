@@ -23,7 +23,7 @@ FROM oven/bun:1.4.5 AS build
 # "forgejo"). Bump it together with the Forgejo image, and re-check
 # patches/ against the new source.
 # renovate: datasource=github-tags depName=whereareiam/forgejo-github-theme
-ARG THEME_VERSION=1.6.0
+ARG THEME_VERSION=1.7.0
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends patch \
