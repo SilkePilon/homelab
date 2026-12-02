@@ -16,6 +16,8 @@ FROM node:26-bookworm
 # registry is unreachable on a fresh volume.
 # renovate: datasource=npm depName=t3
 ARG T3_VERSION=0.1.13
+# Also a fallback only: t3-supervisor installs the newest Claude Code on
+# $CLAUDE_CHANNEL to the PVC and puts it first in PATH.
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
 ARG CLAUDE_CODE_VERSION=2.1.334
 # renovate: datasource=npm depName=bun
@@ -40,8 +42,8 @@ RUN npm install -g \
       "bun@${BUN_VERSION}" \
     && npm cache clean --force
 
-# Claude Code cannot update itself here: it is installed root-owned under
-# /usr/local and the container runs as node. Bumps come from the ARG above.
+# Claude Code's own updater stays off: this copy is root-owned under
+# /usr/local, and t3-supervisor keeps the PVC copy current instead.
 ENV DISABLE_AUTOUPDATER=1 \
     # Tools an agent installs with `npm i -g` / `pip install --user` land on
     # the PVC and survive restarts.

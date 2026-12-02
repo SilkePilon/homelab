@@ -9,8 +9,8 @@ client on the tailnet connects to `https://t3.<tailnet>.ts.net`.
   [`.github/workflows/t3code-image.yaml`](../../../.github/workflows/t3code-image.yaml).
   It holds Claude Code, `gh`, git, node 24, bun, python3, build-essential and
   ripgrep, pinned as `ARG`s and bumped by Renovate.
-- **T3 itself:** follows the **nightly** channel, independent of the image.
-  See [Updates](#updates).
+- **T3 and Claude Code:** follow T3's **nightly** and Claude Code's **latest**
+  channel, independent of the image. See [Updates](#updates).
 - **State:** the `t3code-home` Longhorn PVC is mounted as `$HOME`
   (`/home/node`). It holds T3's threads and paired sessions, the Claude and
   `gh` logins, git config, and cloned repos in `~/code`.
@@ -89,14 +89,31 @@ restart takes and reconnect on their own. If the new build does not answer
 previous build comes back and that version is skipped. If the registry is
 down, the newest version already on the PVC keeps running.
 
-To follow a different channel or interval, change `T3_CHANNEL` /
-`T3_UPDATE_INTERVAL` in `deployment.yaml`.
+**Claude Code** updates itself through the same supervisor, on boot and on
+the same 2-hour check. It installs the newest version on `CLAUDE_CHANNEL`
+(`latest`; `stable` lags a few releases) with npm into
+`~/.local/share/claude-code/versions/<version>/` on the PVC, runs it once with
+`--version`, and then points `~/.local/bin/claude` at it. T3 starts agents as
+`claude` from `PATH`, where `~/.local/bin` comes before the image's copy, so
+the next agent that starts gets the new build. No restart is needed, and an
+agent that is already running keeps its build. The three newest versions stay
+on disk (~400MB each), plus any that an agent is still running. A build that
+does not run is skipped until a newer one ships; if the registry is down, the
+linked version stays.
+
+To follow a different channel or interval, change `T3_CHANNEL`,
+`CLAUDE_CHANNEL` or `T3_UPDATE_INTERVAL` in `deployment.yaml`.
 
 ```bash
 kubectl -n t3code logs deploy/t3code | grep t3-supervisor   # update history
+kubectl -n t3code exec deploy/t3code -- bash -c 'readlink ~/.local/bin/claude'
 ```
 
-**The image** (Claude Code, gh, toolchain) does not roll on its own. Renovate
+`CLAUDE_CHANNEL: off` removes the link, so agents run the image's Claude
+Code again; the installed versions stay on the PVC.
+
+**The image** (gh, toolchain, and the fallback T3 and Claude Code) does not
+roll on its own. Renovate
 opens a PR for each `ARG` bump in the Dockerfile, CI builds a new `latest` on
 merge, and Renovate then opens a second PR moving the digest in
 `deployment.yaml`. That second PR is never automerged, because a rollout kills
