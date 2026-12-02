@@ -6,8 +6,7 @@
 #
 # Major upgrades: a new major can't open the old data dir. Dump, start the new
 # major on a fresh PVC, restore, then switch claimName (17 -> 18 was done this
-# way on 2026-11-17; groepshike-postgres-data still holds the 17 data for
-# rollback).
+# way on 2026-11-17; the old 17 PVC was removed on 2026-12-02).
 # ─────────────────────────────────────────────────────────────────────────────
 apiVersion: apps/v1
 kind: Deployment
