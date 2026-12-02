@@ -10,6 +10,10 @@
 # npm every 2h, downloads a new build, and restarts the server onto it once
 # no agent is working. A pod restart, unlike that, kills any agent turn
 # running at that moment. Threads and their history survive both.
+#
+# Claude Code follows its own channel the same way, checked by t3-supervisor
+# on the same schedule. A new build needs no restart at all: the next agent
+# that starts gets it, and running agents keep theirs.
 # ─────────────────────────────────────────────────────────────────────────────
 apiVersion: apps/v1
 kind: Deployment
@@ -64,7 +68,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: t3code
-          image: ghcr.io/silkepilon/t3code:latest@sha256:550a7d192a4e12efb6e0600821dd4a7f801866ba2e42fa0b620d3e1cb271ba46
+          image: ghcr.io/silkepilon/t3code:latest@sha256:7d2c8b8d3d9ad4604a8c6ac4b8fc55e76ed6ec48c78f73ab0fbfe5d7bafeeef1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -77,6 +81,10 @@ spec:
               value: nightly
             - name: T3_UPDATE_INTERVAL
               value: "7200"
+            # Claude Code: latest | stable | next, or off for the image's.
+            # Checked every T3_UPDATE_INTERVAL as well.
+            - name: CLAUDE_CHANNEL
+              value: latest
             # The name clients show for this server. Without it T3 uses the
             # hostname. Clients keep the name they paired with; rename the
             # environment in a client to pick this up.
