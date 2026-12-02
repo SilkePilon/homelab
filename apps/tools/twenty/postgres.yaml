@@ -30,8 +30,7 @@ spec:
       #
       # Major upgrades: a new major can't open the old data dir. Dump, start the
       # new major on a fresh PVC, restore, then switch claimName (16 -> 18 was
-      # done this way on 2026-11-05; twenty-postgres-data still holds the 16
-      # data for rollback).
+      # done this way on 2026-11-05; the old 16 PVC was removed on 2026-12-02).
       containers:
         - name: postgres
           image: postgres:18
