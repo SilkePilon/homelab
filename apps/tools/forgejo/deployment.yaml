@@ -58,7 +58,7 @@ spec:
         # ── theme ────────────────────────────────────────────────────────────
         # 1. theme-files: the theme image is data only; copy it out.
         - name: theme-files
-          image: ghcr.io/silkepilon/forgejo-theme:latest@sha256:206b5f15bc454607619f7d1393fb12445698212a367164fb7608507e4868f520
+          image: ghcr.io/silkepilon/forgejo-theme:latest@sha256:a1592384628954e4e637fea139747f66842dcaca208965e59289b701ef9f7ea4
           imagePullPolicy: IfNotPresent
           command: ["cp", "-R", "/theme/.", "/staging/"]
           volumeMounts:
