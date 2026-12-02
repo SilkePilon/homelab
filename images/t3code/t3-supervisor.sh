@@ -16,6 +16,12 @@
 #
 # If the registry is unreachable at boot, the newest version already on the
 # PVC runs, and failing that the baked-in one.
+#
+# Claude Code follows $CLAUDE_CHANNEL the same way, on the same schedule (see
+# update_claude). T3 starts every agent as `claude` from PATH, and
+# ~/.local/bin comes before the image's /usr/local/bin, so a symlink there
+# moved onto the new build takes effect on the next agent start. No restart:
+# a running agent keeps the build it started with.
 # ─────────────────────────────────────────────────────────────────────────────
 set -uo pipefail
 
@@ -32,6 +38,13 @@ WORKDIR=$HOME/code
 VERSIONS=$T3_HOME/runtime/versions
 USERDATA=$T3_HOME/userdata
 HEALTH_URL=http://127.0.0.1:$PORT/.well-known/t3/environment
+
+# latest | stable | next (npm dist-tags of @anthropic-ai/claude-code), or off
+# to drop the link and run the image's Claude Code.
+CLAUDE_CHANNEL=${CLAUDE_CHANNEL:-latest}
+CLAUDE_KEEP_VERSIONS=${CLAUDE_KEEP_VERSIONS:-3}
+CLAUDE_VERSIONS=$HOME/.local/share/claude-code/versions
+CLAUDE_LINK=$HOME/.local/bin/claude
 
 log() { echo "[t3-supervisor] $*" >&2; }
 
@@ -69,6 +82,73 @@ prune() {
   ls -1 "$VERSIONS" 2>/dev/null | sort -V | head -n "-$T3_KEEP_VERSIONS" |
     while read -r old; do
       [ "$old" = "$running" ] || [ "$old" = "$pending" ] || rm -rf "${VERSIONS:?}/$old"
+    done
+}
+
+# The Claude Code version ~/.local/bin/claude points at; empty means the
+# image's, which is also what PATH falls through to if the link is broken.
+claude_linked() {
+  local target
+  [ -x "$CLAUDE_LINK" ] || return 0
+  target=$(readlink "$CLAUDE_LINK" 2>/dev/null) || return 0
+  target=${target#"$CLAUDE_VERSIONS"/}
+  echo "${target%%/*}"
+}
+
+# Install the newest Claude Code on $CLAUDE_CHANNEL into its own directory on
+# the PVC, check that it runs, then point ~/.local/bin/claude at it. The link
+# is swapped with a rename, so no agent ever starts on a half-written build.
+# A build that installs but does not report its own version is skipped until
+# a newer one ships; a failed download is retried next round.
+update_claude() {
+  local v current dir exe got
+  if [ "$CLAUDE_CHANNEL" = off ]; then
+    [ -L "$CLAUDE_LINK" ] && rm -f "$CLAUDE_LINK" && log "claude-code updates off; using the image's"
+    return 0
+  fi
+  current=$(claude_linked)
+  v=$(timeout 60 npm view "@anthropic-ai/claude-code@$CLAUDE_CHANNEL" version 2>/dev/null)
+  if [ -z "$v" ]; then
+    log "claude-code update check failed; staying on ${current:-image}"
+    return
+  fi
+  { [ "$v" = "$current" ] || [ "$v" = "$claude_bad" ]; } && return
+
+  dir=$CLAUDE_VERSIONS/$v
+  exe=$dir/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+  if [ "$("$exe" --version 2>/dev/null | awk '{print $1}')" != "$v" ]; then
+    log "installing claude-code $v ($CLAUDE_CHANNEL)"
+    rm -rf "${dir:?}"
+    if ! timeout 180 npm install --prefix "$dir" --no-save --no-package-lock \
+        --no-audit --no-fund --loglevel=error "@anthropic-ai/claude-code@$v" >/dev/null; then
+      log "install of claude-code $v failed; staying on ${current:-image}"
+      rm -rf "${dir:?}"
+      return
+    fi
+  fi
+  got=$("$exe" --version 2>/dev/null | awk '{print $1}')
+  if [ "$got" != "$v" ]; then
+    log "claude-code $v does not run (got '${got}'); staying on ${current:-image}"
+    claude_bad=$v
+    rm -rf "${dir:?}"
+    return
+  fi
+
+  mkdir -p "${CLAUDE_LINK%/*}"
+  ln -sfn "$exe" "$CLAUDE_LINK.new" && mv -Tf "$CLAUDE_LINK.new" "$CLAUDE_LINK"
+  log "claude-code ${current:-image} -> $v"
+  prune_claude "$v"
+}
+
+# Keep the linked version plus the newest few (~400MB each), and never one an
+# agent still runs: the build may read files next to its binary.
+prune_claude() {
+  ls -1 "$CLAUDE_VERSIONS" 2>/dev/null | sort -V | head -n "-$CLAUDE_KEEP_VERSIONS" |
+    while read -r old; do
+      [ "$old" = "$1" ] && continue
+      find /proc/[0-9]*/exe -maxdepth 0 -lname "$CLAUDE_VERSIONS/$old/*" \
+        2>/dev/null | grep -q . && continue
+      rm -rf "${CLAUDE_VERSIONS:?}/$old"
     done
 }
 
@@ -117,6 +197,7 @@ running=
 bin=
 pending=
 bad=
+claude_bad=
 
 start_server() {
   local b=$1
@@ -190,7 +271,10 @@ switch_to_pending() {
 
 trap 'log "shutting down"; stop_server; exit 0' TERM INT
 
-mkdir -p "$WORKDIR" "$VERSIONS"
+mkdir -p "$WORKDIR" "$VERSIONS" "$CLAUDE_VERSIONS"
+
+# Before the server starts, so its first Claude probe sees the new build.
+update_claude
 
 target=$(latest_version)
 if [ -n "$target" ]; then
@@ -241,6 +325,8 @@ while :; do
 
   [ "$SECONDS" -ge "$next_check" ] || continue
   next_check=$((SECONDS + T3_UPDATE_INTERVAL))
+
+  update_claude
 
   target=$(latest_version)
   if [ -z "$target" ]; then
