@@ -1,0 +1,24 @@
+# ── Longhorn UI on the tailnet ───────────────────────────────────────────────
+# A Tailscale Ingress, like apps/tools/t3code/ingress.yaml, instead of the
+# `tailscale.com/expose` annotation this used before. The annotation is an L4
+# proxy: the UI's plain HTTP was protected only by the WireGuard tunnel, whose
+# key exchange is classical Curve25519 unless both peers run Tailscale
+# >=1.106.3. The Ingress terminates HTTPS (Let's Encrypt cert) in a Go proxy
+# that negotiates the hybrid post-quantum X25519MLKEM768, so the UI gets a PQ
+# layer of its own regardless of the tunnel.
+#
+# Reachable at https://longhorn.<tailnet>.ts.net.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: longhorn-ui
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: longhorn-frontend
+      port:
+        name: http
+  tls:
+    - hosts:
+        - longhorn

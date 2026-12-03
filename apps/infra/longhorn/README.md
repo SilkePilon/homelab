@@ -4,10 +4,11 @@ Distributed block storage. Replaces `local-path`, whose volumes are pinned to
 the node that provisioned them — the reason every stateful app in `apps/` still
 carries `nodeSelector: kubernetes.io/hostname: hp-elitedesk-800-g5-i7`.
 
-Like `tailscale`, there is no Kustomize base: the chart is rendered directly by
-the Argo CD Application at
+Like `tailscale`, the chart is rendered directly by the Argo CD Application at
 [`bootstrap/argocd/applications/longhorn.yaml`](../../../bootstrap/argocd/applications/longhorn.yaml),
 following the [upstream Argo CD install guide](https://longhorn.io/docs/1.12.0/deploy/install/install-with-argocd/).
+This folder is that Application's second source and only holds the extras the
+chart does not: the Tailscale Ingress for the UI (`ingress.yaml`).
 
 Node prerequisites are host configuration and are **not** managed here — see
 [docs/longhorn-prerequisites.md](../../../docs/longhorn-prerequisites.md).

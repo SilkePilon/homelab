@@ -12,8 +12,8 @@ namespace: pihole
 #  2. Only then point your router's DNS at a node IP. Deploying this does not
 #     change DNS for anything on its own — see README.md.
 #
-# There is no ingress.yaml on purpose: the admin UI is exposed over Tailscale,
-# not through the public Cloudflare tunnel. See service.yaml.
+# ingress.yaml is a Tailscale Ingress, not a public one: the admin UI is only
+# reachable over the tailnet, never through the Cloudflare tunnel.
 # ─────────────────────────────────────────────────────────────────────────────
 
 resources:
@@ -22,6 +22,14 @@ resources:
   - service.yaml
   - deployment.yaml
   - externalsecret.yaml
+  - ingress.yaml
+
+configMapGenerator:
+  # Config for the dnscrypt-proxy sidecar (DNS-over-HTTPS upstream). Hashed
+  # name, so editing the file rolls the Deployment.
+  - name: dnscrypt-proxy
+    files:
+      - dnscrypt-proxy.toml
 
 labels:
   - pairs:

@@ -42,8 +42,8 @@ spec:
 ---
 # ── Admin UI ─────────────────────────────────────────────────────────────────
 # Kept off the public Cloudflare tunnel. The admin UI can change what every
-# device on the LAN resolves, so it goes on the tailnet instead — same
-# reasoning as the Longhorn UI. Reachable at pihole.<tailnet>.ts.net.
+# device on the LAN resolves, so it goes on the tailnet instead, through the
+# Tailscale Ingress in ingress.yaml (HTTPS, post-quantum key exchange).
 apiVersion: v1
 kind: Service
 metadata:
@@ -51,9 +51,6 @@ metadata:
   namespace: pihole
   labels:
     app.kubernetes.io/name: pihole
-  annotations:
-    tailscale.com/expose: "true"
-    tailscale.com/hostname: pihole
 spec:
   type: ClusterIP
   selector:

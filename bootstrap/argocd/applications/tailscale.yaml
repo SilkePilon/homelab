@@ -27,7 +27,9 @@ spec:
   sources:
     - repoURL: https://pkgs.tailscale.com/helmcharts
       chart: tailscale-operator
-      targetRevision: 1.104.7
+      # 1.106.3+ adds ML-KEM-768 to WireGuard handshakes between peers that
+      # both run it (hybrid post-quantum). Keep clients on >=1.106.3 too.
+      targetRevision: 1.106.3
       helm:
         releaseName: tailscale-operator
         values: |
