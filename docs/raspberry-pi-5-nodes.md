@@ -307,7 +307,9 @@ Pi's own SPI flash. After writing a fresh image, re-apply:
 2. `cmdline.txt`: `cgroup_memory=1 cgroup_enable=memory nvme_core.default_ps_max_latency_us=0`
 3. `config.txt`: fan curve, and `dtparam=pciex1_gen=` for that board
 4. Timezone
-5. `/etc/rancher/k3s/config.yaml` kubelet thresholds
+5. `/etc/rancher/k3s/config.yaml` kubelet thresholds and
+   `tls-min-version=VersionTLS13`, and `modprobe wireguard` works (flannel
+   runs over WireGuard, see [post-quantum-hardening.md](post-quantum-hardening.md))
 6. Reboot, confirm `cgroup.controllers` lists `memory`, then join
 
 EEPROM settings (`PSU_MAX_CURRENT`, `POWER_OFF_ON_HALT`) survive a reflash and

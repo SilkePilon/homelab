@@ -117,6 +117,7 @@ Node prep (Longhorn, SMB) is in [docs/](docs).
 
 - [High availability](docs/high-availability.md) · [Raspberry Pi 5 nodes](docs/raspberry-pi-5-nodes.md) · [Node storage](docs/node-storage.md)
 - [Longhorn prerequisites](docs/longhorn-prerequisites.md) · [Monitoring migration](docs/monitoring-migration.md)
+- [Post-quantum hardening](docs/post-quantum-hardening.md)
 - Incidents: [pi52 recovery](docs/pi52-recovery.md) · [Pi decommission](docs/pi-decommission.md)
 
 <sub>Header image: `.github/media/generate-header.sh`, adapted from
