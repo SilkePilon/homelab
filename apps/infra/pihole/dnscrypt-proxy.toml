@@ -1,0 +1,47 @@
+# dnscrypt-proxy, run as a sidecar next to Pi-hole (deployment.yaml).
+# Pi-hole forwards to 127.0.0.1#5053; this turns that into DNS-over-HTTPS to
+# Cloudflare. dnscrypt-proxy is built with Go 1.27 and sets no curve list of
+# its own, so Go's default applies and the TLS handshake uses the hybrid
+# post-quantum key exchange X25519MLKEM768.
+#
+# Static servers only: no public resolver list is downloaded, so start-up does
+# not depend on a third download working. The stamps carry the IP, so no
+# bootstrap DNS lookup is needed either.
+
+listen_addresses = ['127.0.0.1:5053']
+server_names = ['cloudflare-1111', 'cloudflare-1001']
+
+ipv4_servers = true
+ipv6_servers = false
+dnscrypt_servers = false
+doh_servers = true
+odoh_servers = false
+
+# Pi-hole does the DNSSEC validation and caching; keep this a plain forwarder.
+require_dnssec = false
+require_nolog = false
+require_nofilter = false
+cache = false
+block_ipv6 = false
+block_unqualified = false
+block_undelegated = false
+
+lb_strategy = 'p2'
+timeout = 5000
+keepalive = 30
+http3 = false
+
+# The stamps already contain IPs; these are only used if something needs a
+# plain lookup (nothing should).
+bootstrap_resolvers = ['1.1.1.1:53', '9.9.9.9:53']
+ignore_system_dns = true
+netprobe_timeout = 60
+netprobe_address = '1.1.1.1:53'
+
+[static]
+  # DoH stamp: 1.1.1.1, host cloudflare-dns.com, path /dns-query
+  [static.'cloudflare-1111']
+  stamp = 'sdns://AgcAAAAAAAAABzEuMS4xLjEAEmNsb3VkZmxhcmUtZG5zLmNvbQovZG5zLXF1ZXJ5'
+  # DoH stamp: 1.0.0.1, host cloudflare-dns.com, path /dns-query
+  [static.'cloudflare-1001']
+  stamp = 'sdns://AgcAAAAAAAAABzEuMC4wLjEAEmNsb3VkZmxhcmUtZG5zLmNvbQovZG5zLXF1ZXJ5'

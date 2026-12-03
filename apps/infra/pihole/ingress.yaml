@@ -1,0 +1,25 @@
+# ── Pi-hole admin UI on the tailnet ──────────────────────────────────────────
+# A Tailscale Ingress instead of the `tailscale.com/expose` annotation this used
+# before. The annotation is an L4 proxy, so the admin password and UI crossed
+# the tailnet as plain HTTP inside classical WireGuard. The Ingress terminates
+# HTTPS with a Let's Encrypt cert in a Go proxy that negotiates the hybrid
+# post-quantum X25519MLKEM768. Same pattern as apps/tools/t3code/ingress.yaml.
+#
+# Still NOT on the public Cloudflare tunnel: the admin UI can change what every
+# device on the LAN resolves.
+#
+# Reachable at https://pihole.<tailnet>.ts.net/admin.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pihole-web
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: pihole-web
+      port:
+        name: http
+  tls:
+    - hosts:
+        - pihole

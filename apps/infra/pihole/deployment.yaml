@@ -44,6 +44,49 @@ spec:
         nameservers:
           - 1.1.1.1
           - 9.9.9.9
+      # dnscrypt-proxy as a native sidecar (init container with
+      # restartPolicy: Always): it starts, and passes its startup probe, before
+      # Pi-hole, and stays up for the pod's lifetime. Pi-hole has no DoT/DoH
+      # upstream support of its own, so it forwards to this on 127.0.0.1:5053
+      # and this sends the queries to Cloudflare over DNS-over-HTTPS. Before
+      # this, every LAN lookup left the house as plain UDP to 1.1.1.1.
+      # Built with Go 1.27 and no curve list of its own, so the TLS handshake
+      # uses the hybrid post-quantum X25519MLKEM768. Config: dnscrypt-proxy.toml.
+      initContainers:
+        - name: dnscrypt-proxy
+          image: klutchell/dnscrypt-proxy:2.1.21
+          restartPolicy: Always
+          args: ["-config", "/etc/dnscrypt-proxy/dnscrypt-proxy.toml"]
+          ports:
+            - name: doh-proxy
+              containerPort: 5053
+              protocol: TCP
+          volumeMounts:
+            - name: dnscrypt-config
+              mountPath: /etc/dnscrypt-proxy
+              readOnly: true
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 24Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+          startupProbe:
+            tcpSocket:
+              port: doh-proxy
+            periodSeconds: 2
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket:
+              port: doh-proxy
+            periodSeconds: 30
       containers:
         - name: pihole
           image: pihole/pihole:2026.11.0
@@ -70,9 +113,10 @@ spec:
                 secretKeyRef:
                   name: pihole-secret
                   key: WEBPASSWORD
-            # Upstream resolvers, semicolon-separated.
+            # Upstream resolver: the dnscrypt-proxy sidecar above, which
+            # forwards over DNS-over-HTTPS to 1.1.1.1 and 1.0.0.1.
             - name: FTLCONF_dns_upstreams
-              value: "1.1.1.1;1.0.0.1"
+              value: "127.0.0.1#5053"
             # REQUIRED in Kubernetes. The default ("local") only answers
             # clients on the same subnet as the pod's own interface. Queries
             # arrive from another node's pod CIDR after the LoadBalancer
@@ -110,3 +154,6 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: pihole-data
+        - name: dnscrypt-config
+          configMap:
+            name: dnscrypt-proxy

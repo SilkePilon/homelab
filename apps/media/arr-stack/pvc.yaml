@@ -102,6 +102,10 @@ spec:
     - mfsymlinks
     - cache=strict
     - noserverino
+    # SMB 3 encryption (AES-GCM) for the NAS link; without it file contents
+    # cross the LAN in the clear. Tested against the NAS (vers=3.1.1).
+    # Mount options only apply on the next mount: restart the arr pods.
+    - seal
   csi:
     driver: smb.csi.k8s.io
     readOnly: false
