@@ -8,7 +8,10 @@
 # not depend on a third download working. The stamps carry the IP, so no
 # bootstrap DNS lookup is needed either.
 
-listen_addresses = ['127.0.0.1:5053']
+# 0.0.0.0, not 127.0.0.1: kubelet's tcpSocket probes connect to the pod IP,
+# and the image is FROM scratch, so there is no shell for an exec probe.
+# Port 5053 is in no Service; Pi-hole still uses 127.0.0.1#5053.
+listen_addresses = ['0.0.0.0:5053']
 server_names = ['cloudflare-1111', 'cloudflare-1001']
 
 ipv4_servers = true
