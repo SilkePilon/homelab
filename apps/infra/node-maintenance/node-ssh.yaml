@@ -1,0 +1,69 @@
+# ── SSH hardening on every node ──────────────────────────────────────────────
+# Post-quantum audit, 2026-12-03. Before this, all seven nodes accepted
+# password logins (no node had an authorized_keys file), the EliteDesks
+# allowed root login, and sshd still accepted classical key exchange
+# (curve25519, ecdh-nistp256, DH group14) and offered RSA and ECDSA P-256 host
+# keys next to Ed25519.
+#
+# node-ssh/install.sh installs the keys in node-ssh/authorized_keys for the
+# `silke` user and then restricts sshd to hybrid post-quantum key exchange,
+# the Ed25519 host key and public-key logins. See the script for details.
+#
+# To log in from another device, add its PUBLIC key to node-ssh/authorized_keys
+# (one per line). The script only ever adds keys; to revoke one, remove it from
+# that file AND from ~/.ssh/authorized_keys on the nodes.
+#
+# Removing this DaemonSet does NOT undo the host config; delete
+# /etc/ssh/sshd_config.d/00-homelab-hardening.conf and reload sshd for that.
+# If SSH is ever locked out, `kubectl debug node/<name>` still gets a root
+# shell on the host.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-ssh
+  namespace: node-maintenance
+spec:
+  selector:
+    matchLabels:
+      app: node-ssh
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: node-ssh
+    spec:
+      tolerations:
+        - operator: Exists
+      hostPID: true
+      containers:
+        - name: apply
+          image: busybox:1.38.0
+          command: ["sh", "-c", "sh /config/install.sh && exec sleep 2147483647"]
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          securityContext:
+            # Writes host files and runs sshd/systemctl in the host namespaces.
+            privileged: true
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: host
+              mountPath: /host
+          resources:
+            requests:
+              cpu: 5m
+              memory: 8Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+      volumes:
+        - name: config
+          configMap:
+            name: node-ssh
+        - name: host
+          hostPath:
+            path: /
