@@ -19,7 +19,7 @@ ARG T3_VERSION=0.1.13
 # Also a fallback only: t3-supervisor installs the newest Claude Code on
 # $CLAUDE_CHANNEL to the PVC and puts it first in PATH.
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
-ARG CLAUDE_CODE_VERSION=2.1.334
+ARG CLAUDE_CODE_VERSION=2.1.335
 # renovate: datasource=npm depName=bun
 ARG BUN_VERSION=1.4.5
 
