@@ -7,6 +7,7 @@ resources:
   - namespace.yaml
   - image-gc.yaml
   - hp-node-config.yaml
+  - node-ssh.yaml
 
 configMapGenerator:
   - name: hp-node-config
@@ -17,6 +18,10 @@ configMapGenerator:
       - hp-node-config/nic-watchdog.service
       - hp-node-config/nic-watchdog.timer
       - hp-node-config/install.sh
+  - name: node-ssh
+    files:
+      - node-ssh/install.sh
+      - node-ssh/authorized_keys
 
 patches:
   - target:
