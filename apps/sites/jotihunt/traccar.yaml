@@ -35,7 +35,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: traccar
-          image: traccar/traccar:6.18.0@sha256:6fcefa27e42e9a1ecc1834776e82bfdb88e42a9ee71ab5dc29389ebfa6ea7ffc
+          image: traccar/traccar:6.18.1@sha256:8fb8b477131f9f46987c53e10cc67be98e9d9757acb11402421feaeb39be8b34
           imagePullPolicy: IfNotPresent
           ports:
             - name: web
