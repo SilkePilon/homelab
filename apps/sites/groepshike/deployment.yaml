@@ -61,7 +61,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/silkepilon/groepshike:latest@sha256:a049bd1c6c8190fd65ac597088f99c153c3189941fa2b3b15a2ca547871817f6
+          image: ghcr.io/silkepilon/groepshike:latest@sha256:9898eb2e72fe9188a0e341afe32494e9237d5d3b2eebf8c807989cc7b552c4c3
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
