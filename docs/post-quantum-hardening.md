@@ -80,6 +80,16 @@ What that does:
   had to be deleted on every node (`ip link delete flannel.1`). Its more
   specific /24 routes otherwise kept winning over the `/16` route on
   `flannel-wg`.
+- **After changing the flannel backend, restart every pod.** A CNI change never
+  touches running pods: everything started before the switch kept eth0 MTU
+  1450 (VXLAN) while `flannel-wg` and `cni0` are 1420. Packets of 1421-1450
+  bytes between two such pods on different nodes vanish. On 2026-12-04 that
+  made every public site return Cloudflare 524 in browsers: their requests
+  carry cookies and pass ~1.2 KB, while bare `curl` stayed small and worked.
+  It also broke Longhorn replica rebuilds (`EOF`). Fixed by restarting pods
+  node by node (cordon, delete pods started before the k3s restart, wait for
+  Longhorn volumes healthy, uncordon). Check a pod with an ephemeral container:
+  `cat /sys/class/net/eth0/mtu` must say 1420.
 
 Status checks:
 
@@ -87,6 +97,7 @@ Status checks:
 sudo k3s secrets-encrypt status        # Enabled, reencrypt_finished, hashes match
 kubectl get node <n> -o jsonpath='{.metadata.annotations.flannel\.alpha\.coreos\.com/backend-type}'   # wireguard
 ip route | grep 10.42                  # only cni0 and flannel-wg, no flannel.1
+grep -L 1420 /sys/class/net/veth*/mtu  # on a node: empty, no pod left at MTU 1450
 ```
 
 ### Joining a new node
