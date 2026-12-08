@@ -15,7 +15,7 @@ FROM node:26-bookworm
 # $T3_CHANNEL from the PVC and keeps it updated; this one runs only if the
 # registry is unreachable on a fresh volume.
 # renovate: datasource=npm depName=t3
-ARG T3_VERSION=0.1.14
+ARG T3_VERSION=0.1.15
 # Also a fallback only: t3-supervisor installs the newest Claude Code on
 # $CLAUDE_CHANNEL to the PVC and puts it first in PATH.
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
