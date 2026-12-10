@@ -1,6 +1,6 @@
 # ── NUT (Network UPS Tools) Prometheus exporter — HON95 ───────────────────────
 # Exposes the APC Back-UPS BX1600MI from the NUT server on the out-of-cluster
-# tasks node (192.168.1.172:3493). NUT allows anonymous reads, so no creds here.
+# tasks node (192.168.0.21:3493). NUT allows anonymous reads, so no creds here.
 #
 # This is HON95's exporter (multi-target model): it does NOT hold a fixed NUT
 # server. Prometheus passes the NUT server as a ?target= query param on each
