@@ -190,7 +190,7 @@ data:
 
       # ── NUT UPS exporter (HON95, multi-target model) ──────────────────────
       # Prometheus scrapes the in-cluster exporter but passes the out-of-cluster
-      # NUT server (192.168.1.172:3493) as the ?target= param via relabeling.
+      # NUT server (192.168.0.21:3493) as the ?target= param via relabeling.
       # The exporter auto-discovers the UPS ("apc") and labels series ups="apc".
       # ── Longhorn (volume robustness, disk usage, node storage) ─────────────
       - job_name: longhorn
@@ -221,7 +221,7 @@ data:
       - job_name: nut
         metrics_path: /nut
         static_configs:
-          - targets: ['192.168.1.172:3493']
+          - targets: ['192.168.0.21:3493']
         relabel_configs:
           - source_labels: [__address__]
             target_label: __param_target
