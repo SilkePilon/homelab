@@ -77,7 +77,7 @@ spec:
               memory: 1Gi
 
         - name: dind
-          image: docker:29.10.1-dind
+          image: docker:29.10.2-dind
           imagePullPolicy: IfNotPresent
           args:
             - dockerd
