@@ -17,6 +17,9 @@
 #                   must be on a domain verified in Resend.
 #
 # AI provider keys are entered in the app (Admin → AI settings), not here.
+# The Discord bot (v1.4.0+) runs in this same pod; its token and client secret
+# are entered in the app too (Admin → Discord, stored encrypted). It needs
+# outbound access to discord.com (gateway + API) and UDP to Discord voice.
 # ─────────────────────────────────────────────────────────────────────────────
 apiVersion: apps/v1
 kind: Deployment
@@ -47,7 +50,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: windesheim-readers
-          image: ghcr.io/silkepilon/windesheim-readers:1.3.3@sha256:d1dfcbc9f9f06b500cfbc5aca239944eb5472da602516ae0278e7ff263d8185d
+          image: ghcr.io/silkepilon/windesheim-readers:1.4.0@sha256:9aa0794c5e973e42aef64e9e1f9a9cce4a600a063472267753f11d636302e498
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
