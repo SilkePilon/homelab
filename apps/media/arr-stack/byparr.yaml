@@ -72,24 +72,10 @@ spec:
       # on the x86 nodes; the Pis stay for the light workloads.
       nodeSelector:
         kubernetes.io/arch: amd64
-      # Byparr#416: before every browser launch Byparr's browser library
-      # looks up its own public IP (api.ipify.org -> icanhazip.com ->
-      # checkip.amazonaws.com, 10 s timeout each, ~35 s budget). Through a
-      # VPN exit that stalls this alone costs 25-46 s per solve while the
-      # solve itself takes 3-7 s - the 27-57 s "Turnstile solves" measured
-      # here. Resolving all three to loopback makes the lookup fail at once
-      # (connection refused) and Byparr falls back to TZ / BROWSER_LOCALE.
-      # All three, not one: with only the first black-holed the lookup
-      # succeeds on the second host and solves got slower (63-73 s).
-      # Must go if Byparr ever gets PROXY_SERVER: that path raises instead.
-      # Nothing else in the pod talks to these hosts (gluetun's public-IP
-      # check uses ipinfo.io).
-      hostAliases:
-        - ip: "127.0.0.1"
-          hostnames:
-            - api.ipify.org
-            - icanhazip.com
-            - checkip.amazonaws.com
+      # No hostAliases any more: Byparr#416 (a public-IP lookup before every
+      # browser launch, 25-46 s per solve through the VPN) is fixed in 3.1.0,
+      # which looks the IP up once at start-up. The old workaround pointed
+      # api.ipify.org / icanhazip.com / checkip.amazonaws.com at loopback.
       initContainers:
         # Ensure /dev/net/tun exists before gluetun starts
         - name: init-tun
@@ -286,14 +272,23 @@ spec:
           env:
             - name: LOG_LEVEL
               value: "info"
-            # With the IP lookup disabled (hostAliases above) the browser's
-            # timezone and locale come from here instead of the egress IP.
-            # SERVER_COUNTRIES are NL/CH/SE/IS; the first three share this
-            # offset, so it matches the exit most of the time.
-            - name: TZ
+            # Pin the browser's timezone and locale instead of deriving them
+            # from the egress IP: the exit rotates every 6 h but Byparr only
+            # looks the IP up at start-up, and with both set a failed lookup
+            # or GeoIP download changes nothing (3.1.0+). SERVER_COUNTRIES
+            # are NL/CH/SE/IS; the first three share this offset, so it
+            # matches the exit most of the time.
+            - name: BROWSER_TIMEZONE
               value: "Europe/Amsterdam"
             - name: BROWSER_LOCALE
               value: "en-US"
+            # Byparr keeps its port closed until it has downloaded a GeoIP
+            # database from GitHub (normally seconds; one start measured
+            # 9.5 min on a crawling download, close to the startupProbe's
+            # 10 min). Cap each of its 3 attempts at 60 s; with the values
+            # above pinned, starting without the database is harmless.
+            - name: INVISIBLE_DOWNLOAD_DEADLINE
+              value: "60"
             # No PROXY_SERVER — all traffic from this container exits through
             # the gluetun sidecar's WireGuard tunnel natively (shared pod
             # network namespace).
@@ -361,8 +356,10 @@ spec:
           # domains, without which the solved cf_clearance never reached the
           # direct transport. 1.4.0 answers within SEARCH_DEADLINE from a
           # (stale) cache and keeps feeds + clearance warm in the background,
-          # so a solve never runs inside an *arr request.
-          image: ghcr.io/silkepilon/ext-to-torznab:1.5.2
+          # so a solve never runs inside an *arr request. 1.6.0 tags IMDb-ID
+          # results with the imdb attribute, accepts Radarr's IMDb IDs without
+          # "tt" and handles Sonarr's anime absolute-episode ID search.
+          image: ghcr.io/silkepilon/ext-to-torznab:1.6.0@sha256:2e4a383c6290d1a86f6d132a99205d15d267ce770e8d449773152b55dfd27fb0
           imagePullPolicy: IfNotPresent
           env:
             - name: FLARESOLVERR_URL
@@ -382,9 +379,9 @@ spec:
               value: "5000"
             - name: HOST
               value: "0.0.0.0"
-            # Solves measured 27-57 s here, almost all of it Byparr's IP lookup
-            # (see hostAliases); without it a solve is 3-7 s. 60 s is ample,
-            # and a stuck solve no longer holds up searches, which stop
+            # Solves measured 27-57 s here before Byparr 3.1.0, almost all of
+            # it the per-launch IP lookup; a solve itself is 3-8 s. 60 s is
+            # ample, and a stuck solve no longer holds up searches, which stop
             # waiting at SEARCH_DEADLINE anyway.
             - name: FLARESOLVERR_TIMEOUT
               value: "60000"
