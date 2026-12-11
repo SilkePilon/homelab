@@ -80,7 +80,7 @@ spec:
         #    kubelet create custom/ as root, and the image's setup script then
         #    fails to chmod it.
         - name: theme
-          image: codeberg.org/forgejo/forgejo:17.0.2-rootless
+          image: codeberg.org/forgejo/forgejo:17.0.3-rootless
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-c"]
           args:
@@ -112,7 +112,7 @@ spec:
               memory: 64Mi
       containers:
         - name: forgejo
-          image: codeberg.org/forgejo/forgejo:17.0.2-rootless
+          image: codeberg.org/forgejo/forgejo:17.0.3-rootless
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -232,7 +232,7 @@ spec:
         # Both use the forgejo CLI against the same volume, which is why this
         # lives in the pod and not in a Job.
         - name: setup
-          image: codeberg.org/forgejo/forgejo:17.0.2-rootless
+          image: codeberg.org/forgejo/forgejo:17.0.3-rootless
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-c"]
           args:
