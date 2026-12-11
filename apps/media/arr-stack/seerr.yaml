@@ -1,0 +1,102 @@
+# ── Seerr (media requests) ───────────────────────────────────────────────────
+# WebUI: port 5055, public at https://seerr.silkepilon.dev (ingress.yaml).
+# Successor of Overseerr/Jellyseerr. Users sign in with their Jellyfin account
+# and request movies/series; Seerr hands them to Radarr/Sonarr.
+#
+# First boot runs a setup wizard: sign in with the Jellyfin admin account
+# (Jellyfin runs on the NAS, not in this cluster), then pick the libraries.
+# Radarr/Sonarr connections (Settings → Services) use the in-cluster URLs:
+#   Radarr  http://radarr.arr-stack.svc.cluster.local:7878  root /data/media/movies
+#   Sonarr  http://sonarr.arr-stack.svc.cluster.local:8989  root /data/media/tv
+# All state (settings.json, db/) lives in /app/config on the seerr-config PVC.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seerr
+  namespace: arr-stack
+  labels:
+    app.kubernetes.io/name: seerr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: seerr
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: seerr
+    spec:
+      # Image runs as the non-root `node` user (uid/gid 1000).
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: seerr
+          image: ghcr.io/seerr-team/seerr:v3.5.2
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: "Europe/Amsterdam"
+            - name: LOG_LEVEL
+              value: "info"
+            - name: PORT
+              value: "5055"
+          ports:
+            - name: webui
+              containerPort: 5055
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /api/v1/status
+              port: webui
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/v1/status
+              port: webui
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /api/v1/status
+              port: webui
+            periodSeconds: 30
+            timeoutSeconds: 5
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: seerr-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: seerr
+  namespace: arr-stack
+  labels:
+    app.kubernetes.io/name: seerr
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: seerr
+  ports:
+    - name: webui
+      port: 5055
+      targetPort: webui
