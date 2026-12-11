@@ -49,6 +49,7 @@ namespace: arr-stack
 #   Radarr       kubectl port-forward -n arr-stack svc/radarr 7878:7878
 #   Lidarr          kubectl port-forward -n arr-stack svc/lidarr 8686:8686
 #   ext-to-torznab  kubectl port-forward -n arr-stack svc/ext-to-torznab 5000:5000
+#   Seerr           kubectl port-forward -n arr-stack svc/seerr 5055:5055  (public: seerr.silkepilon.dev)
 # ─────────────────────────────────────────────────────────────────────────────
 
 resources:
@@ -62,6 +63,7 @@ resources:
   - byparr.yaml
   - gluetun-proxy.yaml
   - scraparr.yaml
+  - seerr.yaml
   - ingress.yaml
   - externalsecret.yaml
 
