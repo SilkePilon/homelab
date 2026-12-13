@@ -103,6 +103,18 @@ spec:
             # `uses: https://github.com/owner/action@v1` work too.
             - name: FORGEJO__actions__ENABLED
               value: "true"
+            # ── ui ──
+            # Forgejo's stock themes and default, spelled out: app.ini on the
+            # volume keeps keys whose env var is gone, so leaving these out
+            # would not reset them.
+            - name: FORGEJO__ui__THEMES
+              value: >-
+                forgejo-auto, forgejo-light, forgejo-dark,
+                gitea-auto, gitea-light, gitea-dark,
+                forgejo-auto-deuteranopia-protanopia, forgejo-light-deuteranopia-protanopia, forgejo-dark-deuteranopia-protanopia,
+                forgejo-auto-tritanopia, forgejo-light-tritanopia, forgejo-dark-tritanopia
+            - name: FORGEJO__ui__DEFAULT_THEME
+              value: forgejo-auto
             # ── misc ──
             - name: FORGEJO__time__DEFAULT_UI_LOCATION
               value: Europe/Amsterdam
