@@ -50,7 +50,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: windesheim-readers
-          image: ghcr.io/silkepilon/windesheim-readers:1.5.0@sha256:247191825981db639205b7566bb05c5a471ea3a21647ae0aff98531117e8422b
+          image: ghcr.io/silkepilon/windesheim-readers:1.5.1@sha256:7dcd64aa12248266a6c60a114fc5419b315a315c07bb90f7d8aef21183774f48
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
