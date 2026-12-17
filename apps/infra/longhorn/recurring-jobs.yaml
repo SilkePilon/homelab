@@ -1,0 +1,16 @@
+# ── Weekly filesystem trim (fstrim) across all Longhorn volumes ──────────────
+# Reclaims freed ext4 blocks back to the host sparse files and purges stale
+# system snapshots (paired with removeSnapshotsDuringFilesystemTrim: true).
+# Attached to the `default` group so every Longhorn volume inherits it.
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: weekly-trim
+  namespace: longhorn-system
+spec:
+  cron: "0 3 * * 0"
+  task: filesystem-trim
+  groups:
+    - default
+  retain: 1
+  concurrency: 2

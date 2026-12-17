@@ -106,6 +106,12 @@ spec:
             pullPolicy: IfNotPresent
           worker:
             pullPolicy: IfNotPresent
+            # Celery defaults concurrency to host CPU count (os.cpu_count()):
+            # on a 12-16 core EliteDesk it spawns 12-16 workers and OOMs at 1Gi.
+            # Keeping it on the 4-core arm64 Pis caps concurrency to 4 while
+            # remaining HA across all four Pi nodes.
+            nodeSelector:
+              kubernetes.io/arch: arm64
           beatworker:
             pullPolicy: IfNotPresent
 

@@ -1,0 +1,25 @@
+# ── 2-replica Longhorn StorageClass for high-churn / reconstructable data ────
+# Two replicas with hard node anti-affinity still survive losing any single
+# node with zero downtime or data loss, while cutting 1GbE write amplification,
+# SSD wear, and instance-manager RAM/disk by 33% on high-churn volumes
+# (metrics, logs, OSM routing graph).
+# Irreplaceable databases and configs continue to use the 3-replica `longhorn`
+# StorageClass.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-2rep
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
+parameters:
+  numberOfReplicas: "2"
+  staleReplicaTimeout: "30"
+  fromBackup: ""
+  fsType: "ext4"
+  dataLocality: "best-effort"
+  unmapMarkSnapChainRemoved: "enabled"
+  disableRevisionCounter: "true"
+  dataEngine: "v1"
+  backupTargetName: "default"

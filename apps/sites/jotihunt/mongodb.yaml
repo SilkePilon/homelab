@@ -54,18 +54,21 @@ spec:
             limits:
               cpu: "1"
               memory: 1Gi
+          # TCP probes instead of `exec: mongosh`: mongosh is a heavy Node.js
+          # binary whose 10s/30s cold starts burned ~60m CPU continuously while
+          # idle.
           readinessProbe:
-            exec:
-              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+            tcpSocket:
+              port: mongodb
             initialDelaySeconds: 10
             periodSeconds: 10
-            timeoutSeconds: 5
+            timeoutSeconds: 3
           livenessProbe:
-            exec:
-              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+            tcpSocket:
+              port: mongodb
             initialDelaySeconds: 30
             periodSeconds: 30
-            timeoutSeconds: 10
+            timeoutSeconds: 3
             failureThreshold: 4
       volumes:
         - name: data

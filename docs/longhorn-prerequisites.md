@@ -80,9 +80,13 @@ kubectl get nodes -o custom-columns='NAME:.metadata.name,HUGEPAGES:.status.capac
 ```
 
 > [!NOTE]
-> That 2Gi is reserved and unavailable to normal workloads. `hp-elitedesk-800-g5-i7` is the
-> tightest node — it hosts every workload and went from ~7.2Gi to ~5.3Gi
-> available. To reclaim it, drop the grubby args and reboot.
+> **Reclaimed on 2026-12-17:** Because `v2-data-engine` stays off (the Pis
+> cannot run SPDK), all 6Gi of reserved hugepages across the three EliteDesks
+> were 100% unused (`HugePages_Free == 1024`) and were reclaimed via
+> `grubby --update-kernel=ALL --remove-args="hugepagesz=2M hugepages=1024"` and
+> `echo 0 > /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages` followed by
+> a rolling `systemctl restart k3s`. Re-apply the snippet above only if V2 is
+> actually enabled later.
 
 ## Verifying
 

@@ -149,31 +149,3 @@ spec:
   resources:
     requests:
       storage: 10Ti
----
-# gluetun state (/gluetun). Holds the servers.json written by each pod's
-# init-servers initContainer (fresh Proton list from gluetun-servers); the
-# PVC keeps the last good copy for boots where GitHub is unreachable, so a
-# rotation never falls back to the stale list compiled into the image.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: gluetun-byparr
-  namespace: arr-stack
-spec:
-  accessModes: [ReadWriteOnce]
-  storageClassName: longhorn
-  resources:
-    requests:
-      storage: 100Mi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: gluetun-qbittorrent
-  namespace: arr-stack
-spec:
-  accessModes: [ReadWriteOnce]
-  storageClassName: longhorn
-  resources:
-    requests:
-      storage: 100Mi

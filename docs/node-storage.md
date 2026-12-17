@@ -21,8 +21,9 @@ Seven nodes as of 2026-08-12:
 | raspberrypi-5-8gb-2    | arm64 | 238Gi | 8Gi  | PCIe Gen 2, ~half read speed    |
 | raspberrypi-5-8gb-3    | arm64 | 238Gi | 8Gi  |                                 |
 
-The three amd64 nodes each reserve 2Gi as hugepages for the Longhorn V2 data
-engine, so their schedulable memory is ~2Gi lower than the table shows. See
+All three amd64 nodes previously reserved 2Gi as hugepages for the Longhorn V2
+data engine; since V2 is disabled cluster-wide (the Pis cannot run SPDK), those
+hugepages were reclaimed on 2026-12-17 so the full 16Gi is schedulable. See
 [longhorn-prerequisites.md](longhorn-prerequisites.md).
 
 Cleanup has three layers. Two are in this repo; the kubelet one is not.

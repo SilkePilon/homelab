@@ -55,7 +55,6 @@ this is the only secret you create by hand; everything else comes back.
 | `pihole-secret` | `pihole` | `/pihole` | Pi-hole admin UI password (`WEBPASSWORD`) |
 | `plane-secret` | `plane` | `/plane` | Django/live signing keys, Postgres, RabbitMQ and S3 (RustFS) credentials + connection URLs |
 | `portfolio-secret` | `portfolio` | `/portfolio` | Payload admin session signing key (`PAYLOAD_SECRET`) |
-| `stirling-pdf-secret` | `stirling-pdf` | `/stirling-pdf` | First admin login, only read on an empty volume |
 | `claude-oauth` | `t3code` | `/t3code` | `CLAUDE_CODE_OAUTH_TOKEN` |
 | `operator-oauth` | `tailscale` | `/tailscale` | OAuth client for the Tailscale operator (`tag:k8s-operator`) |
 | `twenty-secret` | `twenty` | `/twenty` | Postgres URL/password, app secret, encryption key |

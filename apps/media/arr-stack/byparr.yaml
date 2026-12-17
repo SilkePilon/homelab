@@ -446,8 +446,7 @@ spec:
             medium: Memory
             sizeLimit: 512Mi
         - name: gluetun-state
-          persistentVolumeClaim:
-            claimName: gluetun-byparr
+          emptyDir: {}
 ---
 # Byparr API — used by ext-to-torznab over loopback; the Service exists for
 # port-forward debugging (http://localhost:8191/docs) and for any other

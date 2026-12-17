@@ -38,6 +38,11 @@ spec:
             defaultClass: false
             defaultClassReplicaCount: 3
             defaultFsType: ext4
+            # Must be set here as well as defaultSettings: the chart otherwise
+            # bakes dataLocality: "disabled" into the StorageClass parameters,
+            # overriding defaultSettings.defaultDataLocality on every new PVC.
+            defaultDataLocality: best-effort
+            unmapMarkSnapChainRemoved: enabled
             # Matches the local-path behaviour documented in node-storage.md:
             # deleting a PVC reclaims the space. Switch to Retain if you would
             # rather orphan the data than lose it on an accidental delete.
@@ -70,6 +75,14 @@ spec:
             # Keep one replica on whichever node runs the pod, so reads are local
             # and only writes cross the 1GbE link.
             defaultDataLocality: best-effort
+
+            # Let weekly filesystem-trim jobs reclaim deleted ext4 blocks and
+            # purge system snapshots left behind by replica rebuilds.
+            removeSnapshotsDuringFilesystemTrim: true
+
+            # Lower the static per-node CPU request from 12% to 5% (no CPU limit
+            # is set, so Longhorn can still burst freely when rebuilding).
+            guaranteedInstanceManagerCPU: '{"v1":"5","v2":"12"}'
 
             # v2DataEngine is deliberately left off. Its prerequisites exist on
             # the three amd64 nodes, but the Raspberry Pi kernel has no

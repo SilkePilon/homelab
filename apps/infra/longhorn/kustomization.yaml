@@ -5,3 +5,5 @@ kind: Kustomization
 namespace: longhorn-system
 resources:
   - ingress.yaml
+  - recurring-jobs.yaml
+  - storageclass-2rep.yaml

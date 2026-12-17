@@ -1,6 +1,21 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  name: victoriametrics-data
+  namespace: monitoring
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-2rep
+  resources:
+    requests:
+      # VictoriaMetrics compresses metrics 5-7x better than Prometheus TSDB;
+      # 10Gi comfortably holds 30-90+ days of cluster metrics with 2 replicas.
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
   name: prometheus-data
   namespace: monitoring
 spec:
@@ -9,8 +24,8 @@ spec:
   storageClassName: longhorn
   resources:
     requests:
-      # 20GB of TSDB retention plus headroom for the WAL, the head block, and
-      # the temporary second copy a compaction writes before it swaps blocks in.
+      # Retained temporarily during vmctl history import into VictoriaMetrics;
+      # removed once historical blocks are migrated and verified.
       storage: 30Gi
 ---
 apiVersion: v1

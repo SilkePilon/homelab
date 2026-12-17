@@ -41,7 +41,7 @@ spec:
       containers:
         - name: n8n
           image: docker.n8n.io/n8nio/n8n:3.7.1
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 5678
@@ -50,6 +50,15 @@ spec:
               value: "Etc/UTC"
             - name: GENERIC_TIMEZONE
               value: "Etc/UTC"
+            # Keep SQLite execution history and V8 heap bounded.
+            - name: EXECUTIONS_DATA_PRUNE
+              value: "true"
+            - name: EXECUTIONS_DATA_MAX_AGE
+              value: "168"
+            - name: EXECUTIONS_DATA_PRUNE_MAX_COUNT
+              value: "1000"
+            - name: NODE_OPTIONS
+              value: "--max-old-space-size=512"
             # Encryption key comes from n8n-secret (Infisical, see externalsecret.yaml).
             - name: N8N_ENCRYPTION_KEY
               valueFrom:
@@ -65,11 +74,11 @@ spec:
               mountPath: /home/node/.n8n
           resources:
             requests:
-              cpu: 500m
-              memory: 1Gi
+              cpu: 100m
+              memory: 384Mi
             limits:
-              cpu: "4"
-              memory: 4Gi
+              cpu: "2"
+              memory: 2Gi
           readinessProbe:
             httpGet:
               path: /healthz

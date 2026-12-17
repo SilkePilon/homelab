@@ -85,6 +85,9 @@ spec:
           env:
             - name: NODE_PORT
               value: "3000"
+            # Cap V8 old-space heap so idle Node.js doesn't hold ~740 MiB+ waiting for GC.
+            - name: NODE_OPTIONS
+              value: "--max-old-space-size=640"
             # External URL users hit in the browser. MUST match the public
             # hostname configured in the Cloudflare Tunnel and ingress.yaml.
             - name: SERVER_URL
@@ -113,11 +116,11 @@ spec:
               mountPath: /app/packages/twenty-server/.local-storage
           resources:
             requests:
-              cpu: 250m
-              memory: 1Gi
+              cpu: 100m
+              memory: 512Mi
             limits:
               cpu: "2"
-              memory: 4Gi
+              memory: 2Gi
           readinessProbe:
             httpGet:
               path: /healthz
@@ -140,6 +143,8 @@ spec:
           env:
             - name: SERVER_URL
               value: "https://twenty.aethero.studio"
+            - name: NODE_OPTIONS
+              value: "--max-old-space-size=640"
             - name: REDIS_URL
               value: "redis://twenty-redis:6379"
             - name: STORAGE_TYPE
@@ -169,11 +174,11 @@ spec:
               mountPath: /app/packages/twenty-server/.local-storage
           resources:
             requests:
-              cpu: 200m
-              memory: 768Mi
+              cpu: 100m
+              memory: 512Mi
             limits:
               cpu: "1"
-              memory: 3Gi
+              memory: 2Gi
       volumes:
         - name: server-local-data
           persistentVolumeClaim:

@@ -323,8 +323,7 @@ spec:
           persistentVolumeClaim:
             claimName: arr-media
         - name: gluetun-state
-          persistentVolumeClaim:
-            claimName: gluetun-qbittorrent
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service

@@ -99,6 +99,13 @@ spec:
           volumeMounts:
             - name: home
               mountPath: /home/node
+            # Keep regenerable package/build caches on local node NVMe instead
+            # of Longhorn 3x 1GbE replication (~15 GiB x 3 = ~45 GiB saved and
+            # noticeably faster npm/bun/playwright installs).
+            - name: cache
+              mountPath: /home/node/.cache
+            - name: npm-cache
+              mountPath: /home/node/.npm
           resources:
             requests:
               cpu: "1"
@@ -135,3 +142,9 @@ spec:
         - name: home
           persistentVolumeClaim:
             claimName: t3code-home
+        - name: cache
+          emptyDir:
+            sizeLimit: 10Gi
+        - name: npm-cache
+          emptyDir:
+            sizeLimit: 6Gi

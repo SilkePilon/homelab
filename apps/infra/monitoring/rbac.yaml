@@ -42,24 +42,20 @@ subjects:
     name: prometheus
     namespace: monitoring
 ---
-# ── Alloy (log collection — replaced Promtail, which is EOL) ──────────────────
+# ── Fluent Bit (log collection — replaced Alloy) ──────────────────────────────
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: alloy
+  name: fluent-bit
   namespace: monitoring
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: monitoring-alloy
+  name: monitoring-fluent-bit
 rules:
   - apiGroups: [""]
     resources:
-      - nodes
-      - nodes/proxy
-      - services
-      - endpoints
       - pods
       - namespaces
     verbs: ["get", "list", "watch"]
@@ -67,14 +63,14 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: monitoring-alloy
+  name: monitoring-fluent-bit
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: monitoring-alloy
+  name: monitoring-fluent-bit
 subjects:
   - kind: ServiceAccount
-    name: alloy
+    name: fluent-bit
     namespace: monitoring
 ---
 # ── kube-state-metrics ────────────────────────────────────────────────────────
