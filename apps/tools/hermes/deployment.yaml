@@ -1,0 +1,245 @@
+# ── Hermes Agent + native signal-cli sidecar ─────────────────────────────────
+# Image: nousresearch/hermes-agent:v1.0.6
+#   - s6-overlay supervises BOTH the gateway (API server :8642 + Signal bridge)
+#     and the Web Dashboard (:9119, enabled via HERMES_DASHBOARD=1).
+#   - Dashboard non-loopback auth gate requires
+#     HERMES_DASHBOARD_BASIC_AUTH_USERNAME + HERMES_DASHBOARD_BASIC_AUTH_PASSWORD
+#     in Infisical (/hermes).
+#   - Signal sidecar runs the official GraalVM native signal-cli binary (no JVM)
+#     bound to loopback 127.0.0.1:8080 so only Hermes inside this pod can send
+#     or receive Signal messages.
+#
+# See apps/tools/hermes/README.md for Infisical keys and Signal device linking.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hermes
+  namespace: hermes
+  labels:
+    app.kubernetes.io/name: hermes
+spec:
+  replicas: 1
+  # ReadWriteOnce Longhorn PVCs + SQLite state.db: never two pods at once.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hermes
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: hermes
+    spec:
+      # Agent can execute shell tools; never expose a Kubernetes API token.
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # Standard image on the amd64 EliteDesks (also required for the amd64
+      # GraalVM native signal-cli binary). Stays HA across all 3 EliteDesks.
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      terminationGracePeriodSeconds: 30
+      initContainers:
+        # ── Seed /opt/data/config.yaml once on a fresh PVC ───────────────────
+        - name: seed-config
+          image: busybox:1.38.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              mkdir -p /opt/data
+              if [ ! -f /opt/data/config.yaml ]; then
+                cp /seed/config.yaml /opt/data/config.yaml
+                chown 10000:10000 /opt/data/config.yaml
+                echo "seeded /opt/data/config.yaml"
+              else
+                echo "/opt/data/config.yaml already exists; preserving user edits"
+              fi
+          volumeMounts:
+            - name: hermes-data
+              mountPath: /opt/data
+            - name: seed-config
+              mountPath: /seed
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+
+        # ── Cache the official native signal-cli binary on PVC ───────────────
+        # GraalVM native image (~40 MiB RAM vs ~300 MiB JVM). Downloaded once
+        # per version bump; subsequent pod restarts skip straight through.
+        - name: install-signal-cli
+          image: curlimages/curl:8.24.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 0
+          env:
+            - name: SIGNAL_CLI_VERSION
+              value: "0.14.11"
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              mkdir -p /data/bin /data/state
+              BIN="/data/bin/signal-cli-${SIGNAL_CLI_VERSION}"
+              if [ ! -x "$BIN" ]; then
+                echo "downloading signal-cli ${SIGNAL_CLI_VERSION} (native amd64)..."
+                URL="https://github.com/AsamK/signal-cli/releases/download/v${SIGNAL_CLI_VERSION}/signal-cli-${SIGNAL_CLI_VERSION}-Linux-native.tar.gz"
+                curl -fsSL --retry 3 --retry-delay 5 "$URL" -o /tmp/signal-cli.tar.gz
+                tar -xzf /tmp/signal-cli.tar.gz -C /tmp
+                mv /tmp/signal-cli "$BIN"
+                chmod 0755 "$BIN"
+                rm -f /tmp/signal-cli.tar.gz
+                # Prune older cached versions
+                find /data/bin -maxdepth 1 -name 'signal-cli-*' ! -name "signal-cli-${SIGNAL_CLI_VERSION}" -delete
+              fi
+              ln -sf "$BIN" /data/bin/signal-cli
+              chown -R 1000:1000 /data/state
+              echo "signal-cli ${SIGNAL_CLI_VERSION} ready"
+          volumeMounts:
+            - name: signal-cli-data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+
+      containers:
+        # ── Hermes Agent (gateway + OpenAI API :8642 + Web Dashboard :9119) ──
+        - name: hermes
+          image: nousresearch/hermes-agent:v1.0.6
+          imagePullPolicy: IfNotPresent
+          # Uses the image's default ENTRYPOINT (/opt/hermes/docker/entrypoint-dispatch.sh -> s6 /init)
+          # so s6-overlay supervises both the gateway and the dashboard.
+          args: ["gateway", "run"]
+          ports:
+            - name: dashboard
+              containerPort: 9119
+            - name: api
+              containerPort: 8642
+          env:
+            - name: TZ
+              value: "Europe/Amsterdam"
+            - name: HERMES_UID
+              value: "10000"
+            - name: HERMES_GID
+              value: "10000"
+            - name: HERMES_HOME
+              value: "/opt/data"
+            # Web Dashboard (requires HERMES_DASHBOARD_BASIC_AUTH_USERNAME + _PASSWORD in Infisical /hermes)
+            - name: HERMES_DASHBOARD
+              value: "1"
+            - name: HERMES_DASHBOARD_HOST
+              value: "0.0.0.0"
+            - name: HERMES_DASHBOARD_PORT
+              value: "9119"
+            # OpenAI-compatible HTTP API server (requires API_SERVER_KEY in Infisical /hermes)
+            - name: API_SERVER_ENABLED
+              value: "true"
+            - name: API_SERVER_HOST
+              value: "0.0.0.0"
+            - name: API_SERVER_PORT
+              value: "8642"
+            # Signal gateway talks to the native signal-cli sidecar over loopback.
+            # Set SIGNAL_ACCOUNT and SIGNAL_ALLOWED_USERS in Infisical /hermes once linked.
+            - name: SIGNAL_HTTP_URL
+              value: "http://127.0.0.1:8080"
+            - name: SIGNAL_ALLOW_ALL_USERS
+              value: "false"
+          envFrom:
+            # All keys from Infisical /hermes (ANTHROPIC_API_KEY, GEMINI_API_KEY,
+            # API_SERVER_KEY, HERMES_DASHBOARD_BASIC_AUTH_USERNAME/PASSWORD,
+            # SIGNAL_ACCOUNT, SIGNAL_ALLOWED_USERS, etc.).
+            - secretRef:
+                name: hermes-secret
+                optional: true
+          volumeMounts:
+            - name: hermes-data
+              mountPath: /opt/data
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          readinessProbe:
+            tcpSocket:
+              port: api
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            tcpSocket:
+              port: api
+            initialDelaySeconds: 45
+            periodSeconds: 30
+            failureThreshold: 4
+
+        # ── Native signal-cli HTTP/JSON-RPC + SSE daemon (loopback only) ─────
+        - name: signal-cli
+          image: debian:trixie-slim
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          command:
+            - /data/bin/signal-cli
+            - --config
+            - /data/state
+            - daemon
+            - --http
+            - 127.0.0.1:8080
+            - --no-receive-stdout
+          env:
+            - name: TZ
+              value: "Europe/Amsterdam"
+          volumeMounts:
+            - name: signal-cli-data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 20m
+              memory: 48Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            exec:
+              command: ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            failureThreshold: 6
+          livenessProbe:
+            exec:
+              command: ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            failureThreshold: 4
+
+      volumes:
+        - name: hermes-data
+          persistentVolumeClaim:
+            claimName: hermes-data
+        - name: signal-cli-data
+          persistentVolumeClaim:
+            claimName: signal-cli-data
+        - name: seed-config
+          configMap:
+            name: hermes-seed-config
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi

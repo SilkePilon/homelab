@@ -1,0 +1,45 @@
+# ── Hermes Agent Web Dashboard on the tailnet ────────────────────────────────
+# Tailscale Ingress terminates HTTPS with a Let's Encrypt cert + hybrid
+# post-quantum X25519MLKEM768 key exchange, matching t3code and longhorn.
+# Deliberately NOT on the Cloudflare Tunnel: the dashboard manages API keys,
+# skills, and shell-capable agent sessions.
+#
+# Reachable at: https://hermes.<tailnet>.ts.net
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hermes
+  namespace: hermes
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: hermes
+      port:
+        name: dashboard
+  tls:
+    - hosts:
+        - hermes
+---
+# ── Hermes Agent OpenAI-compatible HTTP API on the tailnet ───────────────────
+# Point any OpenAI-compatible client (Open WebUI, scripts, mobile apps) at:
+#   Base URL: https://hermes-api.<tailnet>.ts.net/v1
+#   API Key:  API_SERVER_KEY (from Infisical /hermes)
+#
+# In-cluster services (e.g. n8n) can also use:
+#   http://hermes.hermes.svc.cluster.local:8642/v1
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hermes-api
+  namespace: hermes
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: hermes
+      port:
+        name: api
+  tls:
+    - hosts:
+        - hermes-api

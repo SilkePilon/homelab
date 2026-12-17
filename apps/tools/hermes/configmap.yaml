@@ -1,0 +1,24 @@
+# ── Initial Hermes config.yaml seed ──────────────────────────────────────────
+# Copied into /opt/data/config.yaml by the seed-config initContainer ONLY when
+# no config.yaml exists yet. Subsequent changes made through the Web Dashboard
+# or `hermes config set` persist on the PVC and are never overwritten.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hermes-seed-config
+  namespace: hermes
+data:
+  config.yaml: |
+    model:
+      # Anthropic Claude as default; Google Gemini is wired in via GEMINI_API_KEY
+      # and can be selected anytime in the dashboard, CLI (`/model`), or API.
+      provider: "anthropic"
+      default: "claude-sonnet-4-6"
+
+    database:
+      journal_mode: "wal"
+
+    runtime:
+      nofile_soft_limit: 4096
+      malloc_arena_max: 4
+      disk_reserve_mb: 16

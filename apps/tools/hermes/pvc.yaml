@@ -1,0 +1,30 @@
+# ── Hermes Agent persistent storage (Longhorn 3 replicas) ────────────────────
+# /opt/data: config.yaml, SQLite state.db, sessions, memories, skills, logs.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hermes-data
+  namespace: hermes
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 10Gi
+---
+# ── signal-cli persistent storage (Longhorn 3 replicas) ──────────────────────
+# /data/state: linked Signal device keys & account state.
+# /data/bin:   cached native signal-cli binary (no JVM required).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: signal-cli-data
+  namespace: hermes
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi

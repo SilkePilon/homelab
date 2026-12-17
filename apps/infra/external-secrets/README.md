@@ -48,6 +48,7 @@ this is the only secret you create by hand; everything else comes back.
 | `forgejo-runner-secret` | `forgejo-runner` | `/forgejo` | Only `RUNNER_SECRET` (same value, filtered by name) |
 | `grafana-admin-creds` | `monitoring` | `/monitoring/grafana-admin-creds` | Grafana admin login |
 | `groepshike-secret` | `groepshike` | `/groepshike` | Postgres + `DATABASE_URL`, `PAYLOAD_SECRET`, RustFS keys, optional `SITE_PASSWORD`, SMTP login |
+| `hermes-secret` | `hermes` | `/hermes` | `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, Web Dashboard basic auth, `API_SERVER_KEY`, Signal account & allowlist |
 | `jotihunt-secret` | `jotihunt` | `/jotihunt/jotihunt-secret` | JWT secret, Traccar API token, VAPID keys, Telegram + Life360 + Jotiboard session keys, NS key, `SETTINGS_KEY` (encrypts the Gemini key and login saved in Beheer), optional `ORS_API_KEY` |
 | `jotihunt-traccar-admin` | `jotihunt` | `/jotihunt/jotihunt-traccar-admin` | Traccar admin login |
 | `jotihunt-admin-login` | `jotihunt` | `/jotihunt/jotihunt-admin-login` | Admin login (not mounted, kept for reference) |
