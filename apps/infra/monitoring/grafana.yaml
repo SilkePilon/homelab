@@ -62,6 +62,7 @@ spec:
     spec:
       securityContext:
         fsGroup: 472
+        fsGroupChangePolicy: OnRootMismatch
         runAsUser: 472
         runAsNonRoot: true
       containers:
