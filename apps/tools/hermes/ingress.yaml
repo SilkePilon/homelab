@@ -1,10 +1,13 @@
-# ── Hermes Agent Web Dashboard on the tailnet ────────────────────────────────
+# ── Hermes Agent Gateway Webapp on the tailnet ───────────────────────────────
+# Serves the browser-hosted Hermes Desktop workspace (:9120) — replaces the
+# deprecated standalone Web Dashboard (:9119) — and also accepts Hermes Desktop
+# remote-gateway connections.
 # Tailscale Ingress terminates HTTPS with a Let's Encrypt cert + hybrid
 # post-quantum X25519MLKEM768 key exchange, matching t3code and longhorn.
-# Deliberately NOT on the Cloudflare Tunnel: the dashboard manages API keys,
+# Deliberately NOT on the Cloudflare Tunnel: the Webapp manages API keys,
 # skills, and shell-capable agent sessions.
 #
-# Reachable at: https://hermes.<tailnet>.ts.net
+# Reachable at: https://hermes.tailac6043.ts.net
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -16,7 +19,7 @@ spec:
     service:
       name: hermes
       port:
-        name: dashboard
+        name: webapp
   tls:
     - hosts:
         - hermes

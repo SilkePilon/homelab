@@ -11,9 +11,17 @@ data:
   config.yaml: |
     model:
       # Anthropic Claude as default; Google Gemini is wired in via GEMINI_API_KEY
-      # and can be selected anytime in the dashboard, CLI (`/model`), or API.
+      # and can be selected anytime in the Webapp, CLI (`/model`), or API.
       provider: "anthropic"
       default: "claude-sonnet-4-6"
+
+    # Gateway-hosted Webapp (browser-hosted Hermes Desktop workspace on :9120).
+    # Replaces the deprecated standalone Web Dashboard (:9119).
+    webapp:
+      enabled: true
+      host: "0.0.0.0"
+      port: 9120
+      public_url: "https://hermes.tailac6043.ts.net"
 
     database:
       journal_mode: "wal"

@@ -3,8 +3,9 @@
 Self-hosted [Nous Research Hermes Agent](https://github.com/NousResearch/hermes-agent) running with:
 
 - **Anthropic Claude** (default) and **Google Gemini** (secondary / switchable anytime)
-- **Web Dashboard** on the tailnet: `https://hermes.<tailnet>.ts.net`
-- **OpenAI-compatible HTTP API** on the tailnet: `https://hermes-api.<tailnet>.ts.net/v1` (and in-cluster at `http://hermes.hermes.svc.cluster.local:8642/v1`)
+- **Gateway Webapp** (browser-hosted Hermes Desktop workspace on `:9120`, replacing the deprecated legacy dashboard on `:9119`) on the tailnet: `https://hermes.tailac6043.ts.net`
+- **Hermes Desktop** remote-gateway support on the same tailnet URL (using `HERMES_DASHBOARD_SESSION_TOKEN`)
+- **OpenAI-compatible HTTP API** on the tailnet: `https://hermes-api.tailac6043.ts.net/v1` (and in-cluster at `http://hermes.hermes.svc.cluster.local:8642/v1`)
 - **Signal bot** via a loopback-only native `signal-cli` HTTP/JSON-RPC + SSE sidecar (GraalVM native binary, no JVM)
 
 Both the Hermes data (`/opt/data`, 10Gi) and `signal-cli` state (`/data`, 1Gi) live on 3-replica Longhorn PVCs. The pod schedules on the `amd64` EliteDesks (`kubernetes.io/arch: amd64`), staying HA across all three nodes.
@@ -17,8 +18,10 @@ Create folder `/hermes` in Infisical (`homelab` / `prod`). External Secrets Oper
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | Yes | Direct Anthropic API key (`sk-ant-...`) |
 | `GEMINI_API_KEY` | Yes | Google AI Studio Gemini API key |
-| `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` | Yes | Web Dashboard login username (required on non-loopback bind) |
-| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` | Yes | Web Dashboard login password |
+| `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` | Yes | Webapp login username (required on non-loopback bind) |
+| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` | Yes | Webapp login password |
+| `HERMES_DASHBOARD_BASIC_AUTH_SECRET` | Recommended | Signing key (`openssl rand -base64 32`) so browser logins survive pod restarts |
+| `HERMES_DASHBOARD_SESSION_TOKEN` | Optional | Bearer token (`openssl rand -hex 32`) for connecting the native **Hermes Desktop** app remotely to `https://hermes.tailac6043.ts.net` |
 | `API_SERVER_KEY` | Yes | Bearer token for the OpenAI-compatible `/v1` API (`openssl rand -hex 32`) |
 | `SIGNAL_ACCOUNT` | For Signal | E.164 phone number linked in `signal-cli`, e.g. `+31612345678` |
 | `SIGNAL_ALLOWED_USERS` | For Signal | Comma-separated E.164 numbers or UUIDs allowed to DM Hermes |

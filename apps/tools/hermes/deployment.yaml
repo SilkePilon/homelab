@@ -1,10 +1,13 @@
 # ── Hermes Agent + native signal-cli sidecar ─────────────────────────────────
 # Image: nousresearch/hermes-agent:v1.0.6
-#   - s6-overlay supervises BOTH the gateway (API server :8642 + Signal bridge)
-#     and the Web Dashboard (:9119, enabled via HERMES_DASHBOARD=1).
-#   - Dashboard non-loopback auth gate requires
+#   - Gateway serves the built-in Webapp (browser-hosted Hermes Desktop
+#     workspace on :9120, enabled via `webapp:` in config.yaml), the
+#     OpenAI-compatible API server (:8642), and the Signal bridge — all in a
+#     single gateway process (replaces the deprecated HERMES_DASHBOARD :9119).
+#   - Non-loopback Webapp auth gate requires
 #     HERMES_DASHBOARD_BASIC_AUTH_USERNAME + HERMES_DASHBOARD_BASIC_AUTH_PASSWORD
-#     in Infisical (/hermes).
+#     (and optionally HERMES_DASHBOARD_BASIC_AUTH_SECRET /
+#     HERMES_DASHBOARD_SESSION_TOKEN) in Infisical (/hermes).
 #   - Signal sidecar runs the official GraalVM native signal-cli binary (no JVM)
 #     bound to loopback 127.0.0.1:8080 so only Hermes inside this pod can send
 #     or receive Signal messages.
@@ -53,8 +56,19 @@ spec:
                 cp /seed/config.yaml /opt/data/config.yaml
                 chown 10000:10000 /opt/data/config.yaml
                 echo "seeded /opt/data/config.yaml"
+              elif ! grep -q '^webapp:' /opt/data/config.yaml; then
+                cat >> /opt/data/config.yaml <<'EOF'
+
+webapp:
+  enabled: true
+  host: "0.0.0.0"
+  port: 9120
+  public_url: "https://hermes.tailac6043.ts.net"
+EOF
+                chown 10000:10000 /opt/data/config.yaml
+                echo "added webapp block to existing /opt/data/config.yaml"
               else
-                echo "/opt/data/config.yaml already exists; preserving user edits"
+                echo "/opt/data/config.yaml already has webapp config; preserving user edits"
               fi
           volumeMounts:
             - name: hermes-data
@@ -112,16 +126,16 @@ spec:
               memory: 256Mi
 
       containers:
-        # ── Hermes Agent (gateway + OpenAI API :8642 + Web Dashboard :9119) ──
+        # ── Hermes Agent (gateway + Webapp :9120 + OpenAI API :8642) ─────────
         - name: hermes
           image: nousresearch/hermes-agent:v1.0.6
           imagePullPolicy: IfNotPresent
           # Uses the image's default ENTRYPOINT (/opt/hermes/docker/entrypoint-dispatch.sh -> s6 /init)
-          # so s6-overlay supervises both the gateway and the dashboard.
+          # so s6-overlay supervises the gateway (which serves the Webapp on :9120).
           args: ["gateway", "run"]
           ports:
-            - name: dashboard
-              containerPort: 9119
+            - name: webapp
+              containerPort: 9120
             - name: api
               containerPort: 8642
           env:
@@ -133,13 +147,6 @@ spec:
               value: "10000"
             - name: HERMES_HOME
               value: "/opt/data"
-            # Web Dashboard (requires HERMES_DASHBOARD_BASIC_AUTH_USERNAME + _PASSWORD in Infisical /hermes)
-            - name: HERMES_DASHBOARD
-              value: "1"
-            - name: HERMES_DASHBOARD_HOST
-              value: "0.0.0.0"
-            - name: HERMES_DASHBOARD_PORT
-              value: "9119"
             # OpenAI-compatible HTTP API server (requires API_SERVER_KEY in Infisical /hermes)
             - name: API_SERVER_ENABLED
               value: "true"
