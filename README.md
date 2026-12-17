@@ -24,7 +24,7 @@ flowchart LR
   dev([git push]) --> repo[(this repo)]
   repo --> root[root app]
   root --> appset[ApplicationSet<br/>one app per folder]
-  root --> helm[Helm apps<br/>longhorn, plane, ...]
+  root --> helm[Helm apps<br/>longhorn, tailscale, ...]
   appset --> k3s{{k3s cluster}}
   helm --> k3s
   infisical[(Infisical)] -- External Secrets --> k3s
@@ -58,7 +58,7 @@ are reachable only over Tailscale. Storage is [Longhorn](apps/infra/longhorn)
 | **infra** | [cloudflared](apps/infra/cloudflared) · [external-secrets](apps/infra/external-secrets) · [kured](bootstrap/argocd/applications/kured.yaml) · [longhorn](apps/infra/longhorn) · [monitoring](apps/infra/monitoring) · [node-maintenance](apps/infra/node-maintenance) · [pihole](apps/infra/pihole) · [tailscale](apps/infra/tailscale) |
 | **media** | [arr-stack](apps/media/arr-stack): qBittorrent, Sonarr, Radarr, Lidarr behind a ProtonVPN sidecar |
 | **home** | [homeassistant](apps/home/homeassistant) |
-| **tools** | [forgejo](apps/tools/forgejo) + [forgejo-runner](apps/tools/forgejo-runner) · [n8n](apps/tools/n8n) · [plane](apps/tools/plane) · [t3code](apps/tools/t3code) · [twenty](apps/tools/twenty) |
+| **tools** | [forgejo](apps/tools/forgejo) + [forgejo-runner](apps/tools/forgejo-runner) · [n8n](apps/tools/n8n) · [t3code](apps/tools/t3code) · [twenty](apps/tools/twenty) |
 | **sites** | [docs](apps/sites/docs) · [groepshike](apps/sites/groepshike) · [jotihunt](apps/sites/jotihunt) · [portfolio](apps/sites/portfolio) · [werkplekinspectie](apps/sites/werkplekinspectie) · [windesheim-readers](apps/sites/windesheim-readers) |
 
 Apps with more moving parts have a `README.md` in their folder.
