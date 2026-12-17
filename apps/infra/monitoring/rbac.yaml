@@ -42,17 +42,17 @@ subjects:
     name: prometheus
     namespace: monitoring
 ---
-# ── Fluent Bit (log collection — replaced Alloy) ──────────────────────────────
+# ── Alloy (log collection — Go binary, node-scoped pod discovery) ─────────────
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: fluent-bit
+  name: alloy
   namespace: monitoring
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: monitoring-fluent-bit
+  name: monitoring-alloy
 rules:
   - apiGroups: [""]
     resources:
@@ -63,14 +63,14 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: monitoring-fluent-bit
+  name: monitoring-alloy
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: monitoring-fluent-bit
+  name: monitoring-alloy
 subjects:
   - kind: ServiceAccount
-    name: fluent-bit
+    name: alloy
     namespace: monitoring
 ---
 # ── kube-state-metrics ────────────────────────────────────────────────────────
