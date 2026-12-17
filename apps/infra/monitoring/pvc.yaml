@@ -16,21 +16,6 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: prometheus-data
-  namespace: monitoring
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: longhorn
-  resources:
-    requests:
-      # Retained temporarily during vmctl history import into VictoriaMetrics;
-      # removed once historical blocks are migrated and verified.
-      storage: 30Gi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
   name: grafana-data
   namespace: monitoring
 spec:
