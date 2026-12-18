@@ -121,7 +121,7 @@ spec:
       containers:
         # ── Hermes Agent (gateway + Webapp :9120 + OpenAI API :8642) ─────────
         - name: hermes
-          image: nousresearch/hermes-agent:v1.0.6
+          image: nousresearch/hermes-agent:v1.0.7
           imagePullPolicy: IfNotPresent
           # Uses the image's default ENTRYPOINT (/opt/hermes/docker/entrypoint-dispatch.sh -> s6 /init)
           # so s6-overlay supervises the gateway (which serves the Webapp on :9120).
