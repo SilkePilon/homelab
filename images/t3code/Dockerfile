@@ -17,7 +17,7 @@ FROM node:26-bookworm
 # renovate: datasource=npm depName=t3
 ARG T3_VERSION=0.1.16
 # renovate: datasource=npm depName=bun
-ARG BUN_VERSION=1.4.5
+ARG BUN_VERSION=1.5.0
 
 # gh comes from GitHub's own apt repo; Debian's package lags by years.
 RUN set -eux; \
