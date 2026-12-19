@@ -15,7 +15,7 @@ FROM node:26-bookworm
 # the newest build on $T3_CHANNEL to the PVC. From then on T3 updates itself,
 # triggered from any paired client.
 # renovate: datasource=npm depName=t3
-ARG T3_VERSION=0.1.16
+ARG T3_VERSION=0.1.17
 # renovate: datasource=npm depName=bun
 ARG BUN_VERSION=1.5.0
 
