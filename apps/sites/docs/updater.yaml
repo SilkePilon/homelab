@@ -64,7 +64,7 @@ spec:
             runAsUser: 65534
           containers:
             - name: check
-              image: alpine/k8s:1.37.4
+              image: alpine/k8s:1.38.0
               imagePullPolicy: IfNotPresent
               command: ["/bin/sh", "-c"]
               args:
