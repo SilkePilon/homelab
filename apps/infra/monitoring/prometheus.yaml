@@ -272,7 +272,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: prometheus
-          image: victoriametrics/victoria-metrics:v1.158.0
+          image: victoriametrics/victoria-metrics:v1.159.0
           args:
             - -storageDataPath=/storage
             - -retentionPeriod=30d
