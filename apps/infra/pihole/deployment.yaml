@@ -54,7 +54,7 @@ spec:
       # uses the hybrid post-quantum X25519MLKEM768. Config: dnscrypt-proxy.toml.
       initContainers:
         - name: dnscrypt-proxy
-          image: klutchell/dnscrypt-proxy:2.1.21
+          image: klutchell/dnscrypt-proxy:v2.1.22
           restartPolicy: Always
           args: ["-config", "/etc/dnscrypt-proxy/dnscrypt-proxy.toml"]
           ports:
