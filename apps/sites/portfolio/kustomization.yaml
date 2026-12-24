@@ -5,19 +5,18 @@ kind: Kustomization
 namespace: portfolio
 
 # ─────────────────────────────────────────────────────────────────────────────
-# portfolio — silkepilon.dev (Next.js + Payload CMS + SQLite, single pod).
+# portfolio: silkepilon.dev (Next.js, files on one volume, single pod).
 #
 # BEFORE applying this stack:
 #
-#  1. PAYLOAD_SECRET in Infisical, folder /portfolio (`openssl rand -hex 32`).
-#     externalsecret.yaml syncs it into portfolio-secret.
+#  1. Put the keys listed in externalsecret.yaml in Infisical, folder
+#     /portfolio. It syncs them into portfolio-secret.
 #
 #  2. Add the Cloudflare Tunnel public hostnames (see ingress.yaml):
 #       silkepilon.dev and www.silkepilon.dev
 #       → HTTP http://traefik.kube-system.svc.cluster.local:80
 #
-#  3. Push to main; Argo CD syncs it. First visit to /admin creates the
-#     admin user.
+#  3. Push to main; Argo CD syncs it.
 # ─────────────────────────────────────────────────────────────────────────────
 
 resources:

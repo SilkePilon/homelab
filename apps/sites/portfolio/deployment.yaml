@@ -1,17 +1,17 @@
 ---
 # ─────────────────────────────────────────────────────────────────────────────
-# portfolio Deployment — https://github.com/SilkePilon/portfolio
-# Image: ghcr.io/silkepilon/portfolio  (Next.js 16 + Payload CMS 3 + SQLite)
+# portfolio Deployment: https://github.com/SilkePilon/portfolio
+# Image: ghcr.io/silkepilon/portfolio  (Next.js 16, built per GitHub release)
 # Port:  3000
-# Data:  /data  (PVC portfolio-data) — payload.db + media/
+# Data:  /data/site  (PVC portfolio-data): stickers, saved pages, AI budget.
+#        /data/payload.db and /data/media belong to the old v2 site and are
+#        not read any more.
 #
 # portfolio-secret comes from Infisical (/portfolio) via externalsecret.yaml.
-# PAYLOAD_SECRET signs admin sessions; changing it logs everyone out but
-# loses no data.
 #
 # The image is built for linux/amd64 only (see the repo's docker.yml
 # workflow), so the pod is restricted to the amd64 nodes. This is an
-# architecture constraint, not a host pin — any of the three minis will do.
+# architecture constraint, not a host pin; any of the three minis will do.
 # ─────────────────────────────────────────────────────────────────────────────
 apiVersion: apps/v1
 kind: Deployment
@@ -22,7 +22,7 @@ metadata:
     app.kubernetes.io/name: portfolio
 spec:
   replicas: 1
-  # Recreate: RWO volume and a single SQLite writer.
+  # Recreate: RWO volume, and the AI budget is counted by a single process.
   strategy:
     type: Recreate
   selector:
@@ -33,6 +33,8 @@ spec:
       labels:
         app.kubernetes.io/name: portfolio
     spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
       nodeSelector:
         kubernetes.io/arch: amd64
       # The image runs as the built-in "node" user (UID 1000).
@@ -40,9 +42,11 @@ spec:
         fsGroup: 1000
         runAsUser: 1000
         runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: portfolio
-          image: ghcr.io/silkepilon/portfolio:latest@sha256:cd99d607c04634a63720c21d7abadc83f46a879bf53bbcf778ff960c83a53f3a
+          image: ghcr.io/silkepilon/portfolio:3.0.0@sha256:30cf71c373fc2bf164ee1817709f5cf60e33591542281d00e1baf16358901584
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -50,16 +54,48 @@ spec:
           env:
             - name: TZ
               value: "Europe/Amsterdam"
-            # Public URL — used for absolute links in metadata / share images.
             - name: SITE_URL
               value: "https://silkepilon.dev"
-            # DATABASE_URI (file:/data/payload.db) and MEDIA_DIR (/data/media)
-            # are baked into the image and left at their defaults.
-            - name: PAYLOAD_SECRET
+            - name: DATA_DIR
+              value: "/data/site"
+            # Real visitor IP for the question limits. Without it all visitors
+            # share Traefik's pod IP and one limit.
+            - name: CLIENT_IP_HEADER
+              value: "cf-connecting-ip"
+            - name: ANTHROPIC_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: portfolio-secret
-                  key: PAYLOAD_SECRET
+                  key: ANTHROPIC_API_KEY
+            - name: STICKER_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: portfolio-secret
+                  key: STICKER_SECRET
+            - name: STICKER_ADMIN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: portfolio-secret
+                  key: STICKER_ADMIN_KEY
+            - name: SPOTIFY_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: portfolio-secret
+                  key: SPOTIFY_CLIENT_ID
+            - name: SPOTIFY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: portfolio-secret
+                  key: SPOTIFY_CLIENT_SECRET
+            - name: SPOTIFY_REFRESH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: portfolio-secret
+                  key: SPOTIFY_REFRESH_TOKEN
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           volumeMounts:
             - name: data
               mountPath: /data
@@ -70,19 +106,17 @@ spec:
             limits:
               cpu: "2"
               memory: 1Gi
-          # Same endpoint the image's own HEALTHCHECK uses.
           readinessProbe:
             httpGet:
-              path: /api/access
+              path: /api/health
               port: http
-            initialDelaySeconds: 15
-            periodSeconds: 10
+            periodSeconds: 5
             failureThreshold: 6
           livenessProbe:
             httpGet:
-              path: /api/access
+              path: /api/health
               port: http
-            initialDelaySeconds: 60
+            initialDelaySeconds: 30
             periodSeconds: 30
             failureThreshold: 4
       volumes:
