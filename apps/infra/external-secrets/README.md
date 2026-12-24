@@ -54,7 +54,7 @@ this is the only secret you create by hand; everything else comes back.
 | `jotihunt-admin-login` | `jotihunt` | `/jotihunt/jotihunt-admin-login` | Admin login (not mounted, kept for reference) |
 | `n8n-secret` | `n8n` | `/n8n` | `N8N_ENCRYPTION_KEY`, never change it |
 | `pihole-secret` | `pihole` | `/pihole` | Pi-hole admin UI password (`WEBPASSWORD`) |
-| `portfolio-secret` | `portfolio` | `/portfolio` | Payload admin session signing key (`PAYLOAD_SECRET`) |
+| `portfolio-secret` | `portfolio` | `/portfolio` | `ANTHROPIC_API_KEY`, `STICKER_SECRET`, `STICKER_ADMIN_KEY`, Spotify client and refresh token (180 days), `PAYLOAD_SECRET` of the old v2 site |
 | `claude-oauth` | `t3code` | `/t3code` | `CLAUDE_CODE_OAUTH_TOKEN` |
 | `operator-oauth` | `tailscale` | `/tailscale` | OAuth client for the Tailscale operator (`tag:k8s-operator`) |
 | `twenty-secret` | `twenty` | `/twenty` | Postgres URL/password, app secret, encryption key |
