@@ -1,0 +1,95 @@
+---
+# Temporal, the workflow engine that fires scheduled posts. auto-setup creates
+# and migrates its databases on every start.
+#
+# Upstream's compose adds Elasticsearch for workflow search. Postgres does that
+# too, but allows only three Text search attributes: Postiz needs two and
+# Temporal's sample ones already take two, hence SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postiz-temporal
+  namespace: postiz
+  labels:
+    app.kubernetes.io/name: postiz-temporal
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postiz-temporal
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postiz-temporal
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: temporal
+          image: temporalio/auto-setup:1.29.7
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: grpc
+              containerPort: 7233
+          env:
+            - name: DB
+              value: postgres12
+            - name: DB_PORT
+              value: "5432"
+            - name: POSTGRES_SEEDS
+              value: postiz-db
+            - name: POSTGRES_USER
+              value: postiz
+            - name: POSTGRES_PWD
+              valueFrom:
+                secretKeyRef:
+                  name: postiz-secret
+                  key: POSTGRES_PASSWORD
+            - name: SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES
+              value: "true"
+            - name: DYNAMIC_CONFIG_FILE_PATH
+              value: /etc/temporal/postiz/dynamicconfig.yaml
+          volumeMounts:
+            - name: dynamicconfig
+              mountPath: /etc/temporal/postiz
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          startupProbe:
+            tcpSocket:
+              port: grpc
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: grpc
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: grpc
+            periodSeconds: 30
+      volumes:
+        - name: dynamicconfig
+          configMap:
+            name: postiz-temporal-dynamicconfig
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postiz-temporal
+  namespace: postiz
+  labels:
+    app.kubernetes.io/name: postiz-temporal
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: postiz-temporal
+  ports:
+    - name: grpc
+      port: 7233
+      targetPort: grpc
