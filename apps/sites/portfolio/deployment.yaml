@@ -46,7 +46,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: portfolio
-          image: ghcr.io/silkepilon/portfolio:3.0.0@sha256:30cf71c373fc2bf164ee1817709f5cf60e33591542281d00e1baf16358901584
+          image: ghcr.io/silkepilon/portfolio:3.1.0@sha256:57a9144f374ca5cbd37c3cbdcac05c668a6b4628c9efd212742e5066bdce504a
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
