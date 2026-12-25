@@ -1,0 +1,44 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: postiz
+
+# Postiz: social media scheduler, tailnet only. See README.md.
+#
+#   postiz           nginx, frontend, backend and orchestrator in one image
+#   postiz-db        PostgreSQL 17, holds Postiz and Temporal
+#   postiz-redis     cache and rate limits
+#   postiz-temporal  workflow engine that fires scheduled posts
+
+resources:
+  - namespace.yaml
+  - externalsecret.yaml
+  - pvc.yaml
+  - postgres.yaml
+  - redis.yaml
+  - temporal.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+
+# Hash-suffixed, so editing a file rolls the pod that mounts it.
+configMapGenerator:
+  - name: postiz-start
+    files:
+      - start.sh
+  - name: postiz-temporal-dynamicconfig
+    files:
+      - dynamicconfig.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: homelab
+    includeSelectors: false
+
+patches:
+  - target:
+      kind: Deployment
+    patch: |
+      - op: add
+        path: /spec/revisionHistoryLimit
+        value: 2

@@ -1,0 +1,26 @@
+---
+# Postiz and Temporal databases.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postiz-postgres-data
+  namespace: postiz
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 5Gi
+---
+# Images and videos uploaded for posts.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postiz-uploads
+  namespace: postiz
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 10Gi

@@ -1,0 +1,83 @@
+---
+# PostgreSQL 17 for Postiz (database `postiz`) and Temporal (`temporal` and
+# `temporal_visibility`, which Temporal creates itself).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postiz-db
+  namespace: postiz
+  labels:
+    app.kubernetes.io/name: postiz-db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postiz-db
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postiz-db
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: postgres
+          image: postgres:17
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: postiz
+            - name: POSTGRES_DB
+              value: postiz
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postiz-secret
+                  key: POSTGRES_PASSWORD
+            # Subfolder, so lost+found does not block initdb.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postiz", "-d", "postiz"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postiz", "-d", "postiz"]
+            initialDelaySeconds: 30
+            periodSeconds: 30
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postiz-postgres-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postiz-db
+  namespace: postiz
+  labels:
+    app.kubernetes.io/name: postiz-db
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: postiz-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres

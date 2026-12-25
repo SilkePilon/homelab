@@ -1,0 +1,7 @@
+limit.maxIDLength:
+  - value: 255
+    constraints: {}
+# Postiz adds its search attributes right before it uses them.
+system.forceSearchAttributesCacheRefreshOnRead:
+  - value: true
+    constraints: {}
