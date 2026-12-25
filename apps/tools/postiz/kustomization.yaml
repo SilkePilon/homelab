@@ -3,7 +3,7 @@ kind: Kustomization
 
 namespace: postiz
 
-# Postiz: social media scheduler, tailnet only. See README.md.
+# Postiz: social media scheduler. See README.md.
 #
 #   postiz           nginx, frontend, backend and orchestrator in one image
 #   postiz-db        PostgreSQL 17, holds Postiz and Temporal

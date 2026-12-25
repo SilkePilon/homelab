@@ -1,7 +1,7 @@
 # Postiz
 
 [Postiz](https://github.com/gitroomhq/postiz-app) schedules posts to social
-media. Tailnet only: <https://postiz.tailac6043.ts.net>.
+media. Public through the Cloudflare tunnel: <https://postiz.silkepilon.dev>.
 
 ## Secrets
 
@@ -28,17 +28,19 @@ kubectl -n postiz rollout restart deploy/postiz
 The first account signs up at `/auth` and becomes the owner. Registration is
 closed after that.
 
-## Limits of tailnet only
+## Uploads
 
-- OAuth logins work, because the redirect happens in your own browser.
-- Some platforms download the media from a URL themselves and can't reach
-  uploads here: Instagram, Threads, Pinterest, Facebook videos and TikTok
-  photos. Move uploads to Cloudflare R2 for those (`STORAGE_PROVIDER:
-  cloudflare` plus the `CLOUDFLARE_*` keys).
-- Webhooks from platforms can't reach Postiz.
+Cloudflare refuses requests over 100 MB, so larger videos can't be uploaded.
+Uploads are public by URL, because platforms such as Instagram and TikTok
+download the media themselves.
+
+## MCP server
+
+`https://postiz.silkepilon.dev/api/mcp`, with `Authorization: Bearer <API key>`.
+The key is in Postiz under Settings.
 
 ## Differences from upstream's compose
 
 - No Elasticsearch. Temporal searches in Postgres (`temporal.yaml`).
-- `start.sh` patches nginx: cookies get the full hostname, and a listener
-  inside the pod lets Postiz read its own uploads.
+- `start.sh` patches nginx, so the login cookie stays on this hostname instead
+  of going to every `silkepilon.dev` site.

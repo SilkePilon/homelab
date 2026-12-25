@@ -24,47 +24,7 @@ spec:
       # Four Node.js processes: too heavy for the Pis.
       nodeSelector:
         kubernetes.io/arch: amd64
-      # Postiz downloads uploads by their public URL before posting them. Pods
-      # can't reach the tailnet, so the name points at nginx in this pod.
-      hostAliases:
-        - ip: 127.0.0.1
-          hostnames:
-            - postiz.tailac6043.ts.net
       initContainers:
-        # Throwaway cert for that in-pod listener, trusted through
-        # NODE_EXTRA_CA_CERTS. Browsers get the Tailscale cert instead.
-        - name: local-cert
-          image: postgres:17
-          imagePullPolicy: IfNotPresent
-          command:
-            - openssl
-            - req
-            - -x509
-            - -newkey
-            - ec
-            - -pkeyopt
-            - ec_paramgen_curve:prime256v1
-            - -nodes
-            - -days
-            - "3650"
-            - -subj
-            - /CN=postiz.tailac6043.ts.net
-            - -addext
-            - subjectAltName=DNS:postiz.tailac6043.ts.net
-            - -keyout
-            - /tls/tls.key
-            - -out
-            - /tls/tls.crt
-          volumeMounts:
-            - name: tls
-              mountPath: /tls
-          resources:
-            requests:
-              cpu: 10m
-              memory: 32Mi
-            limits:
-              cpu: 500m
-              memory: 64Mi
         - name: wait-for-temporal
           image: temporalio/auto-setup:1.29.7
           imagePullPolicy: IfNotPresent
@@ -95,11 +55,11 @@ spec:
               containerPort: 5000
           env:
             - name: MAIN_URL
-              value: https://postiz.tailac6043.ts.net
+              value: https://postiz.silkepilon.dev
             - name: FRONTEND_URL
-              value: https://postiz.tailac6043.ts.net
+              value: https://postiz.silkepilon.dev
             - name: NEXT_PUBLIC_BACKEND_URL
-              value: https://postiz.tailac6043.ts.net/api
+              value: https://postiz.silkepilon.dev/api
             - name: BACKEND_INTERNAL_URL
               value: http://localhost:3000
             - name: POSTGRES_PASSWORD
@@ -129,12 +89,6 @@ spec:
             # Encrypts the social account tokens in the database.
             - name: ENCRYPTION_PROVIDER
               value: local
-            - name: NODE_EXTRA_CA_CERTS
-              value: /tls/tls.crt
-            # Postiz refuses to fetch from private IPs, and its own uploads
-            # resolve to 127.0.0.1 here. Only signed-in users can use this.
-            - name: DISABLE_SSRF_PROTECTION
-              value: "true"
           # JWT_SECRET, ENCRYPTION_KEY, and any social platform keys added to
           # the Infisical folder later.
           envFrom:
@@ -145,8 +99,6 @@ spec:
               mountPath: /uploads
             - name: start
               mountPath: /start
-            - name: tls
-              mountPath: /tls
           resources:
             requests:
               cpu: 200m
@@ -178,8 +130,6 @@ spec:
         - name: uploads
           persistentVolumeClaim:
             claimName: postiz-uploads
-        - name: tls
-          emptyDir: {}
         - name: start
           configMap:
             name: postiz-start
