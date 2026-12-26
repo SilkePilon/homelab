@@ -125,7 +125,7 @@ spec:
       containers:
         # ── gluetun: ProtonVPN WireGuard tunnel ──────────────────────────────
         - name: gluetun
-          image: ghcr.io/qdm12/gluetun:v3.41.3
+          image: ghcr.io/qdm12/gluetun:v3.41.4
           imagePullPolicy: IfNotPresent
           securityContext:
             capabilities:

@@ -144,7 +144,7 @@ spec:
         # while every stable stretch was on a plain P2P server. The filtered
         # pool is still 24 servers across the four countries.
         - name: gluetun
-          image: ghcr.io/qdm12/gluetun:v3.41.3
+          image: ghcr.io/qdm12/gluetun:v3.41.4
           imagePullPolicy: IfNotPresent
           securityContext:
             capabilities:
