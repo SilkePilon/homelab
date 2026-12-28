@@ -31,7 +31,7 @@ spec:
               app.kubernetes.io/name: garage
       containers:
         - name: nginx
-          image: ghcr.io/jesse-van-braak/garage-next:1.0.0@sha256:44dd324c1fd8b68992509013724c9bc0ddfe390599398ded416c75449c505e69
+          image: ghcr.io/jesse-van-braak/garage-next:1.1.0@sha256:18c816546858b86b6e9fbc2a0d0ab4a3e3b2c8281f399c3dcaddc496593cc88e
           ports:
             - name: http
               containerPort: 8080
