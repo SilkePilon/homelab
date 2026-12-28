@@ -26,6 +26,7 @@ configMapGenerator:
   - name: kener-icons
     files:
       - icons/docs.svg
+      - icons/favicon.svg
       - icons/forgejo.svg
       - icons/garage.svg
       - icons/groepshike.svg

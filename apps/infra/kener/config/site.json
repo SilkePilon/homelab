@@ -5,7 +5,7 @@
     "metaSiteTitle": "SilkePilon Status",
     "metaSiteDescription": "Uptime and current problems of my sites and homelab.",
     "logo": "",
-    "favicon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9.5' fill='%230aac23'/%3E%3Cpath d='m5.8 10.4 2.8 2.8 5.6-6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+    "favicon": "/icons/favicon.svg",
     "globalPageVisibilitySettings": { "showSwitcher": false, "forceExclusivity": false },
     "nav": [
       { "name": "silkepilon.dev", "url": "https://silkepilon.dev", "iconURL": "" }

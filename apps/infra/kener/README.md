@@ -52,6 +52,8 @@ Kener keeps checking it.
 
 ## Good to know
 
+- **Images:** use a path (`/icons/...`) or an `https://` URL. An inline `data:`
+  image as favicon or logo breaks the Site Configurations page.
 - **Password:** the job signs in with `ADMIN_PASSWORD`. After changing it in
   Kener, change it in Infisical too, or the next sync fails.
 - **`KENER_SECRET_KEY`:** changing it signs everyone out, nothing else is lost.
