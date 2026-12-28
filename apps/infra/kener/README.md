@@ -10,8 +10,9 @@ It runs inside the cluster: when the whole homelab is offline, so is this page.
 ## First-time setup
 
 > [!WARNING]
-> Kener lets the first visitor create the admin account. Add the public
-> hostname last, after the sync job has claimed it.
+> Kener lets the first visitor create the admin account. On an empty
+> `kener-data` volume, take `ingress.yaml` out of `kustomization.yaml` until
+> the sync job has claimed it.
 
 1. In Infisical (`homelab` / `prod`), add the folder `/kener` with:
 
@@ -21,9 +22,10 @@ It runs inside the cluster: when the whole homelab is offline, so is this page.
    | `ADMIN_EMAIL` | your email address |
    | `ADMIN_PASSWORD` | at least 8 characters, with upper case, lower case and a digit |
 
-2. Merge. Wait until the `kener` app in Argo CD is **Synced** and **Healthy**
+2. Merge without `ingress.yaml`. Wait until the `kener` app in Argo CD is **Synced** and **Healthy**
    and its last sync **Succeeded**. That includes the `kener-sync` job.
-3. In Cloudflare Zero Trust, add the tunnel's public hostname
+3. Put `ingress.yaml` back in `kustomization.yaml` and merge.
+4. In Cloudflare Zero Trust, add the tunnel's public hostname
    `status.silkepilon.dev` → `http://traefik.kube-system.svc.cluster.local:80`.
 
 ## Change it
