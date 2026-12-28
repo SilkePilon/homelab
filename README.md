@@ -55,7 +55,7 @@ are reachable only over Tailscale. Storage is [Longhorn](apps/infra/longhorn)
 
 | Group | Apps |
 | --- | --- |
-| **infra** | [cloudflared](apps/infra/cloudflared) · [external-secrets](apps/infra/external-secrets) · [kured](bootstrap/argocd/applications/kured.yaml) · [longhorn](apps/infra/longhorn) · [monitoring](apps/infra/monitoring) · [node-maintenance](apps/infra/node-maintenance) · [pihole](apps/infra/pihole) · [tailscale](apps/infra/tailscale) |
+| **infra** | [cloudflared](apps/infra/cloudflared) · [external-secrets](apps/infra/external-secrets) · [kener](apps/infra/kener) · [kured](bootstrap/argocd/applications/kured.yaml) · [longhorn](apps/infra/longhorn) · [monitoring](apps/infra/monitoring) · [node-maintenance](apps/infra/node-maintenance) · [pihole](apps/infra/pihole) · [tailscale](apps/infra/tailscale) |
 | **media** | [arr-stack](apps/media/arr-stack): qBittorrent, Sonarr, Radarr, Lidarr behind a ProtonVPN sidecar |
 | **home** | [homeassistant](apps/home/homeassistant) |
 | **tools** | [forgejo](apps/tools/forgejo) + [forgejo-runner](apps/tools/forgejo-runner) · [hermes](apps/tools/hermes) · [n8n](apps/tools/n8n) · [postiz](apps/tools/postiz) · [t3code](apps/tools/t3code) · [twenty](apps/tools/twenty) |

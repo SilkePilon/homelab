@@ -1,0 +1,119 @@
+{
+  "monitors": [
+    {
+      "tag": "portfolio",
+      "name": "Portfolio",
+      "description": "My personal site and portfolio: silkepilon.dev",
+      "external_url": "https://silkepilon.dev",
+      "url": "https://silkepilon.dev/api/health",
+      "icon": "portfolio.svg"
+    },
+    {
+      "tag": "garage",
+      "name": "Garage in 3D",
+      "description": "A garage in 3D, right in your browser: garage.silkepilon.dev",
+      "external_url": "https://garage.silkepilon.dev",
+      "url": "https://garage.silkepilon.dev/healthz",
+      "icon": "garage.svg"
+    },
+    {
+      "tag": "docs",
+      "name": "Docs",
+      "description": "Documentation for my projects, in one place: docs.silkepilon.dev",
+      "external_url": "https://docs.silkepilon.dev",
+      "url": "https://docs.silkepilon.dev/",
+      "icon": "docs.svg"
+    },
+    {
+      "tag": "learn",
+      "name": "Windesheim Readers",
+      "description": "Lessons, flashcards and quizzes for course readers: learn.silkepilon.dev",
+      "external_url": "https://learn.silkepilon.dev",
+      "url": "https://learn.silkepilon.dev/api/health",
+      "icon": "learn.svg"
+    },
+    {
+      "tag": "groepshike",
+      "name": "Groepshike",
+      "description": "Website of the HIT Harderwijk Groepshike: groepshike.nl",
+      "external_url": "https://groepshike.nl",
+      "url": "https://groepshike.nl/api/health",
+      "icon": "groepshike.svg"
+    },
+    {
+      "tag": "werkplekinspectie",
+      "name": "Werkplekinspectie",
+      "description": "Fill in, sign and mail workplace inspections: werkplekinspectie.app",
+      "external_url": "https://werkplekinspectie.app",
+      "url": "https://werkplekinspectie.app/healthz",
+      "icon": "werkplekinspectie.svg"
+    },
+    {
+      "tag": "jotihunt",
+      "name": "Jotihunt Tracker",
+      "description": "Follow the Jotihunt live on the map: jotihunt.silkepilon.dev",
+      "external_url": "https://jotihunt.silkepilon.dev",
+      "icon": "jotihunt.svg",
+      "members": [
+        {
+          "tag": "jotihunt-web",
+          "name": "Jotihunt website",
+          "description": "The app itself",
+          "url": "https://jotihunt.silkepilon.dev/",
+          "icon": "jotihunt.svg"
+        },
+        {
+          "tag": "jotihunt-api",
+          "name": "Jotihunt API",
+          "description": "Live positions, game data and notifications",
+          "url": "https://jotihunt.silkepilon.dev/api/push/vapid-key",
+          "icon": "jotihunt.svg"
+        }
+      ]
+    },
+    {
+      "tag": "tools",
+      "name": "Homelab tools",
+      "description": "The apps I host for myself, on a 7-node cluster at home",
+      "icon": "tools.svg",
+      "members": [
+        {
+          "tag": "forgejo",
+          "name": "Forgejo",
+          "description": "Git hosting and CI",
+          "url": "https://git.silkepilon.dev/api/healthz",
+          "icon": "forgejo.svg"
+        },
+        {
+          "tag": "n8n",
+          "name": "n8n",
+          "description": "Workflow automation",
+          "url": "https://n8n.silkepilon.dev/healthz",
+          "icon": "n8n.ico"
+        },
+        {
+          "tag": "postiz",
+          "name": "Postiz",
+          "description": "Social media planner",
+          "url": "https://postiz.silkepilon.dev/api/",
+          "icon": "postiz.ico"
+        },
+        {
+          "tag": "twenty",
+          "name": "Twenty",
+          "description": "CRM",
+          "url": "https://twenty.aethero.studio/healthz",
+          "icon": "twenty.png"
+        },
+        {
+          "tag": "homeassistant",
+          "name": "Home Assistant",
+          "description": "Smart home",
+          "url": "https://ha.silkepilon.dev/manifest.json",
+          "icon": "homeassistant.png"
+        }
+      ]
+    }
+  ],
+  "remove": ["earth", "kener"]
+}

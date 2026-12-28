@@ -1,0 +1,42 @@
+/* Loaded after Kener's own styles. Leans on its class names, so if an update
+   renames one, the page falls back to the stock look and keeps working. */
+
+/* Dark mode: true black, like status.t3.codes. */
+html.dark {
+  --background: #000;
+}
+
+/* Narrower column with tighter corners. */
+.status-page-app .max-w-5xl {
+  max-width: 52rem;
+}
+.status-page-app .rounded-3xl {
+  border-radius: 12px;
+}
+
+/* The overall status fills its whole banner. */
+.status-page-app .min-h-20.rounded-3xl:has(.animate-ping) {
+  min-height: 0;
+  border-color: transparent;
+  color: #fff;
+  font-weight: 700;
+}
+.status-page-app .min-h-20.rounded-3xl:has(.animate-ping.bg-up) {
+  background: #0b6b1a;
+}
+.status-page-app .min-h-20.rounded-3xl:has(.animate-ping.bg-degraded) {
+  background: #fbb315;
+  color: #0b0b0b;
+}
+.status-page-app .min-h-20.rounded-3xl:has(.animate-ping.bg-down) {
+  background: #a92526;
+}
+.status-page-app .min-h-20.rounded-3xl:has(.animate-ping.bg-maintenance) {
+  background: #4453a3;
+}
+.status-page-app .min-h-20.rounded-3xl .animate-ping {
+  animation: none;
+}
+.status-page-app .min-h-20.rounded-3xl .size-4 > span {
+  background: currentColor;
+}

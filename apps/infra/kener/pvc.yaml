@@ -1,0 +1,12 @@
+# SQLite: check history, incidents and the admin account.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kener-data
+  namespace: kener
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 2Gi

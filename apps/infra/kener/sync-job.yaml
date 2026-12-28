@@ -1,0 +1,61 @@
+---
+# Applies config/ to Kener over its API. An Argo CD PostSync hook: runs after
+# every sync and is safe to repeat. The first run also creates the admin
+# account, so nobody else can claim it.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kener-sync
+  namespace: kener
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 4
+  template:
+    spec:
+      restartPolicy: OnFailure
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+      containers:
+        - name: sync
+          # Same image as the app: it already has Node and is on the node.
+          image: rajnandan1/kener:4.3.11
+          command: ["node", "/config/sync.mjs"]
+          env:
+            - name: KENER_URL
+              value: "http://kener"
+            # Must equal ORIGIN in deployment.yaml, or Kener rejects the login.
+            - name: ORIGIN
+              value: "https://status.silkepilon.dev"
+            - name: ADMIN_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: kener-secret
+                  key: ADMIN_EMAIL
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kener-secret
+                  key: ADMIN_PASSWORD
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: config
+          configMap:
+            name: kener-config

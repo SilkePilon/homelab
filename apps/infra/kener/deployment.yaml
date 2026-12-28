@@ -1,0 +1,129 @@
+---
+# status.silkepilon.dev: Kener status page (https://kener.ing), amd64 and arm64.
+# What it checks and how it looks comes from config/, applied by sync-job.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kener
+  namespace: kener
+  labels:
+    app.kubernetes.io/name: kener
+spec:
+  replicas: 1
+  # Recreate: SQLite on a ReadWriteOnce volume, one writer only.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kener
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kener
+    spec:
+      # The Service is called kener, so service links would inject KENER_PORT
+      # and friends into an app that reads KENER_* variables.
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+      initContainers:
+        # Redis runs as a sidecar, not as its own Deployment: Kener plans its
+        # checks in Redis only when it starts. A Redis that comes back empty
+        # under a running Kener stops all checks while the page stays green.
+        # Here they move together, and the append-only file on the emptyDir
+        # keeps the plan when only the Redis container restarts.
+        - name: redis
+          image: redis:8-alpine
+          imagePullPolicy: IfNotPresent
+          restartPolicy: Always
+          args: ["--bind", "127.0.0.1", "--appendonly", "yes", "--save", "", "--maxmemory-policy", "noeviction"]
+          volumeMounts:
+            - name: redis
+              mountPath: /data
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          startupProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 30
+      containers:
+        - name: kener
+          image: rajnandan1/kener:4.3.11
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: ORIGIN
+              value: "https://status.silkepilon.dev"
+            - name: REDIS_URL
+              value: "redis://127.0.0.1:6379"
+            - name: DATABASE_URL
+              value: "sqlite:///app/database/kener.sqlite.db"
+            - name: KENER_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kener-secret
+                  key: KENER_SECRET_KEY
+          volumeMounts:
+            - name: data
+              mountPath: /app/database
+            # Static files, served as /icons/<name>.
+            - name: icons
+              mountPath: /app/build/client/icons
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          # Migrations run on start, so give the first boot some time.
+          startupProbe:
+            httpGet:
+              path: /healthcheck
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          # strict=1 answers 503 while SQLite or Redis is unreachable.
+          readinessProbe:
+            httpGet:
+              path: /healthcheck?strict=1
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthcheck
+              port: http
+            periodSeconds: 30
+            failureThreshold: 4
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: kener-data
+        - name: redis
+          emptyDir: {}
+        - name: icons
+          configMap:
+            name: kener-icons

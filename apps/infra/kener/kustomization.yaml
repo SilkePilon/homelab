@@ -1,0 +1,52 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# status.silkepilon.dev: public status page for the sites and tools.
+# First-time setup and how to add a site: README.md.
+namespace: kener
+
+resources:
+  - namespace.yaml
+  - externalsecret.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - sync-job.yaml
+
+# Hash-suffixed, so a changed file is a new ConfigMap: Argo CD syncs and the
+# PostSync job applies it.
+configMapGenerator:
+  - name: kener-config
+    files:
+      - config/monitors.json
+      - config/site.json
+      - config/custom.css
+      - config/sync.mjs
+  # Separate, so only a changed icon restarts Kener.
+  - name: kener-icons
+    files:
+      - icons/docs.svg
+      - icons/forgejo.svg
+      - icons/garage.svg
+      - icons/groepshike.svg
+      - icons/homeassistant.png
+      - icons/jotihunt.svg
+      - icons/learn.svg
+      - icons/n8n.ico
+      - icons/portfolio.svg
+      - icons/postiz.ico
+      - icons/tools.svg
+      - icons/twenty.png
+      - icons/werkplekinspectie.svg
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: homelab
+    includeSelectors: false
+
+patches:
+  - target:
+      kind: Deployment
+    patch: |
+      - op: add
+        path: /spec/revisionHistoryLimit
+        value: 2

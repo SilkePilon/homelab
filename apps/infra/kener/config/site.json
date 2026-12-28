@@ -1,0 +1,59 @@
+{
+  "site": {
+    "siteName": "SilkePilon Status",
+    "siteURL": "https://status.silkepilon.dev",
+    "metaSiteTitle": "SilkePilon Status",
+    "metaSiteDescription": "Uptime and current problems of my sites and homelab.",
+    "logo": "",
+    "favicon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9.5' fill='%230aac23'/%3E%3Cpath d='m5.8 10.4 2.8 2.8 5.6-6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+    "globalPageVisibilitySettings": { "showSwitcher": false, "forceExclusivity": false },
+    "nav": [
+      { "name": "silkepilon.dev", "url": "https://silkepilon.dev", "iconURL": "" }
+    ],
+    "footerHTML": "<p class=\"py-8 text-center text-xs text-muted-foreground\">Checked every minute. Powered by <a class=\"underline underline-offset-4\" href=\"https://kener.ing\" target=\"_blank\" rel=\"noreferrer\">Kener</a>.</p>",
+    "theme": "system",
+    "themeToggle": "YES",
+    "barLayout": "SEPARATED",
+    "barStyle": "FULL",
+    "colors": {
+      "UP": "#0aac23",
+      "DEGRADED": "#fbb315",
+      "DOWN": "#dc3c3d",
+      "MAINTENANCE": "#6679cc",
+      "ACCENT": "#f4f4f5",
+      "ACCENT_FOREGROUND": "#18181b"
+    },
+    "colorsDark": {
+      "UP": "#0aac23",
+      "DEGRADED": "#fbb315",
+      "DOWN": "#dc3c3d",
+      "MAINTENANCE": "#6679cc",
+      "ACCENT": "#27272a",
+      "ACCENT_FOREGROUND": "#f5f5f5"
+    },
+    "eventDisplaySettings": {
+      "showInlineEvents": true,
+      "eventListPlacement": "button",
+      "incidents": {
+        "enabled": true,
+        "ongoing": { "show": true },
+        "resolved": { "show": true, "maxCount": 10, "daysInPast": 90 }
+      },
+      "maintenances": {
+        "enabled": true,
+        "ongoing": { "show": true },
+        "past": { "show": true, "maxCount": 5, "daysInPast": 30 },
+        "upcoming": { "show": true, "maxCount": 5, "daysInFuture": 30 }
+      }
+    }
+  },
+  "page": {
+    "page_title": "Status",
+    "page_header": "Status",
+    "page_subheader": "Uptime of my sites and homelab.",
+    "page_settings": {
+      "monitor_status_history_days": { "desktop": 90, "mobile": 45 },
+      "monitor_layout_style": "default-list"
+    }
+  }
+}

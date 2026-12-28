@@ -52,6 +52,7 @@ this is the only secret you create by hand; everything else comes back.
 | `jotihunt-secret` | `jotihunt` | `/jotihunt/jotihunt-secret` | JWT secret, Traccar API token, VAPID keys, Telegram + Life360 + Jotiboard session keys, NS key, `SETTINGS_KEY` (encrypts the Gemini key and login saved in Beheer), optional `ORS_API_KEY` |
 | `jotihunt-traccar-admin` | `jotihunt` | `/jotihunt/jotihunt-traccar-admin` | Traccar admin login |
 | `jotihunt-admin-login` | `jotihunt` | `/jotihunt/jotihunt-admin-login` | Admin login (not mounted, kept for reference) |
+| `kener-secret` | `kener` | `/kener` | `KENER_SECRET_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` of the status page |
 | `n8n-secret` | `n8n` | `/n8n` | `N8N_ENCRYPTION_KEY`, never change it |
 | `pihole-secret` | `pihole` | `/pihole` | Pi-hole admin UI password (`WEBPASSWORD`) |
 | `postiz-secret` | `postiz` | `/postiz` | `POSTGRES_PASSWORD`, `JWT_SECRET`, `ENCRYPTION_KEY` (encrypts social account tokens, never change it), optional social platform keys |
