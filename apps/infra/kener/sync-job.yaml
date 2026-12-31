@@ -23,7 +23,7 @@ spec:
       containers:
         - name: sync
           # Same image as the app: it already has Node and is on the node.
-          image: rajnandan1/kener:4.3.11
+          image: rajnandan1/kener:v4.4.1
           command: ["node", "/config/sync.mjs"]
           env:
             - name: KENER_URL
