@@ -64,7 +64,7 @@ spec:
             periodSeconds: 30
       containers:
         - name: kener
-          image: rajnandan1/kener:v4.4.1
+          image: rajnandan1/kener:v4.5.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
